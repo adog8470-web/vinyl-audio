@@ -1,0 +1,105 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>V6 • Center Beat guided assembly</title>
+<style>
+*{box-sizing:border-box}body{background:#0b1824;color:#173447;margin:0;font:16px 'Segoe UI',sans-serif}main{max-width:1660px;margin:auto}header,nav,.line{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header{padding:13px 2.3%;color:white}header strong{font-size:21px}header span{color:#ffdb94}header a{margin-left:auto;color:#90eed8}article{background:#f3f7f9;padding:14px 2.3% 12px}button,select{border:1px solid #a8bdc9;background:white;color:#143243;border-radius:8px;cursor:pointer;font:600 15px 'Segoe UI';padding:9px 13px;max-width:100%}button:disabled{opacity:.4;cursor:default}button:hover,select:hover{border-color:#007866}#next{background:#00695d;color:white;min-width:104px}#board{background:#133d53;color:white;padding:7px 12px;border-radius:8px}h2{margin:0;font-size:22px}p{margin:8px 0;line-height:1.4}#term{display:flex;gap:10px;flex-wrap:wrap;margin-top:11px}#term span{border-radius:7px;background:#d9e7ec;padding:7px 10px;font-weight:600}#term b{color:#006152}#term em{font-style:normal;background:#b12754;color:white;border-radius:30px;padding:1px 7px;margin-right:6px}nav{margin-top:12px}#saved{color:#4a6576;font-size:14px;margin-left:auto}#bar{background:#809ba9;height:5px}#fill{background:#78edc1;height:100%;transition:width .2s}svg{display:block;width:100%;max-height:60vh}footer{color:#c9dce3;font-size:14px;padding:10px 2.3%}footer a{color:#90eed8}#phase{margin-left:auto}#alert{color:#83431c;font-weight:600}#count{font-weight:700;color:#00695d} @media(max-width:700px){#phase{margin-left:0}button,select{padding:7px;font-size:14px}h2{font-size:19px}#saved{display:none}header strong{font-size:18px}article{padding:10px}#term span{font-size:14px}svg{max-height:48vh}header span{font-size:14px}}
+</style>
+<main><header><strong>VINYLAUDIO &nbsp;/&nbsp; Center Beat V6</strong><span>Assembly preview · Keep both Arduinos disconnected</span><a href="Layout.html">Interactive layout ↗</a></header>
+<article>
+<div class="line"><span id="board"></span><span id="count"></span><h2 id="title"></h2><select id="phase" aria-label="Choose stage"></select></div>
+<div id="term"></div><p id="hint"></p><p id="alert"></p>
+<nav><button id="prev">← Back</button><button id="next">Next →</button><button id="zoom">Whole board</button><button id="all">All parts</button><select id="pick" aria-label="Choose step"></select><button id="reset">Start over</button><span id="saved"></span></nav></article>
+<div id="bar"><div id="fill"></div></div><svg xmlns="http://www.w3.org/2000/svg" id="drawing" viewBox="0 0 1560 1110"></svg>
+<footer>Rose dots mark the current holes. Earlier parts are faded. Column 1 is on the left and j is at the top. Rail locations use the nearest main-grid columns. Use ← and → to navigate. &nbsp; <a href="Steps.csv">Ordered step list</a></footer></main>
+<script>
+BASE_CODE
+const stages=[['A','Display resistors','res'],['A','Bass LEDs','led'],['A','Display leads','lead'],['B','Indicator resistors','res'],['B','Buttons','switch'],['B','Button grounds','short'],['B','Status lights','led'],['B','Timer dial','dial'],['B','Control leads','lead']]
+let order=[],index=0,wide=false,all=false
+const key='vinyl.v6.centerbeat.guide1',els=[...document.querySelectorAll('[data-a]')]
+const label=h=>{if(h[0]!=='-')return h;let n=rail(+h.slice(1));return 'lower blue − by '+Math.floor(n)+'–'+Math.ceil(n)}
+const boardName=b=>b==='A'?'A · Display / R4 Minima':'B · Controls / Uno R3'
+function describe(p){
+ let [a,b]=p.labels,one=label(a[0]),two=b?label(b[0]):'',name=p.name,detail=[],hint='',alert=''
+ if(p.kind==='res'){
+ name+=' resistor';detail=[[one,'either lead'],[two,'other lead']]
+ hint='This resistor spans the center groove. The lower end reaches the blue stripe, passing over the red stripe without touching it. Either orientation works.'
+ alert='Check that the leads reach without tension. A shorter resistor needs a revised route.'
+ }else if(p.kind==='led'){
+ name+=' · '+p.wire+' LED';detail=[[one,'anode (+)'],[two,'cathode (−)']]
+ hint='The anode is normally the longer leg. The flat edge faces right, toward the resistor column. The middle hole stays empty.'
+ }else if(p.kind==='switch'){
+ name+=' button';detail=p.labels.map(([h,n],i)=>[h,i<2?'signal side':'ground side'])
+ hint='The button straddles the center groove. Pins 1 and 2 form one internally connected pair, pins 3 and 4 the other.'
+ alert='Confirm the loose switch pairs with an unpowered continuity test. Stop if its pin spacing or contact layout differs.'
+ }else if(p.kind==='short'){
+ detail=[[one,'button return'],[two,'ground']]
+ hint='This short ground link belongs only to the button. The lower blue stripe is the destination. The red stripe stays empty.'
+ }else if(p.kind==='dial'){
+ name='B5K · Timer dial';detail=[[one,'5V side'],['j32','center wiper'],['j34','GND side']]
+ hint='The pin pattern is j30, skip j31, j32, skip j33, j34. The knob body faces outward over the top edge.'
+ alert='Confirm the center wiper and body clearance. Never force the feet or let metal touch another contact.'
+ }else{
+ const model=p.b==='A'?'R4':'R3'
+ name+=' · '+a[1];detail=[[one,'board '+p.b],[model+' '+a[1],'header']]
+ hint='The labeled rectangle is a destination on the '+model+', not another breadboard hole. '+(p.tag==='top'?'The wire exits above the board.':'The wire exits below the board.')
+ if(a[1]==='GND')hint+=' Use a separate GND header for each ground lead.'
+ if(a[1]==='5V')hint='Only the timer dial uses 5V. This lead goes to the R3 5V header, not VIN or a red rail.'
+ alert='Reference only. No Arduino connections or power until the complete V6 build is checked.'
+ }
+ return {name,detail,hint,alert}
+}
+stages.forEach(([b,name,kind],stage)=>{
+ let group=parts.map((p,i)=>({...p,i,stage,...describe(p)})).filter(p=>p.kind===kind&&p.b===b)
+ if(kind==='lead')group.sort((p,q)=>{const k=t=>t.labels[0][1]==='5V'?5000:(t.tag==='top'?0:2000)+xy(t.labels[0][0])[0];return k(p)-k(q)})
+ $('phase').add(new Option(b+' • '+name+'  ('+(order.length+1)+'–'+(order.length+group.length)+')',order.length))
+ order.push(...group)
+})
+order.forEach((p,i)=>$('pick').add(new Option((i+1)+' · '+p.b+' · '+p.name,i)))
+const positions=Object.fromEntries(order.map((p,i)=>[p.i,i]))
+try{let n=Number(localStorage.getItem(key));if(Number.isInteger(n)&&n>=0&&n<=order.length)index=n}catch{}
+const layer=document.createElementNS('http://www.w3.org/2000/svg','g');layer.id='marks';$('drawing').append(layer)
+function show(){
+ const done=index===order.length,p=order[Math.min(index,order.length-1)],b=p.b,offset=b==='B'?553:0
+ $('board').textContent=done?'Both boards':boardName(b)
+ $('title').textContent=done?'Layout review complete':p.name
+ $('count').textContent=done?'68 / 68':'Step '+(index+1)+' of 68'
+ $('phase').value=order.findIndex(q=>q.stage===p.stage);$('pick').value=done?'':index
+ $('term').innerHTML=done?'':p.detail.map(([place,role],i)=>'<span><em>'+(i+1)+'</em><b>'+place+'</b> · '+role+'</span>').join('')
+ $('hint').textContent=done?'All 68 items are accounted for. Keep the existing V4 setup intact.':p.hint
+ $('alert').textContent=done?'This walkthrough does not verify the circuit or install V6 firmware.':p.alert
+ $('prev').disabled=index===0;$('next').disabled=done;$('next').textContent=index===67?'Finish ✓':index===37?'Board B →':'Next →'
+ $('zoom').disabled=done;$('all').disabled=done;$('zoom').textContent=wide?'Focus step':'Whole board';$('all').textContent=all?'Only earlier parts':'All parts'
+ $('fill').style.width=(index/68*100)+'%'
+ for(const el of els){
+ const i=positions[+el.dataset.a]
+ el.style.display=done||all||i<=index?'':'none'
+ el.style.opacity=done||i===index?'1':i<index?'.44':'.13'
+ }
+ let marks='',vb=done?'0 0 1560 1110':'0 '+offset+' 1560 550'
+ if(!done){
+ const pts=p.labels.map(([h])=>xy(h))
+ if(p.kind==='lead')pts.push([pts[0][0],p.tag==='top'?81:459])
+ pts.forEach(([x,y],i)=>{
+ let shift=0
+ if(p.kind==='lead'&&i===1){shift=42;marks+=line(x+19,y,x+shift,y,'#b72054')}
+ marks+=dot(x+shift,y,10,white)+dot(x+shift,y,8.7,'#b72054')+tx(x+shift,y+4,i+1,12,white)
+ })
+ if(!wide){
+ let xs=pts.map(t=>t[0]),ys=pts.map(t=>t[1])
+ if(p.kind==='dial')ys.push(51)
+ const h=Math.max(265,Math.max(...ys)-Math.min(...ys)+118),width=Math.max(440,h*1.6)
+ const left=Math.max(0,Math.min(1560-width,(Math.min(...xs)+Math.max(...xs)-width)/2)),top=Math.max(0,Math.min(546-h,(Math.max(...ys)+Math.min(...ys)-h)/2))
+ vb=[left,offset+top,width,h].join(' ')
+ }
+ }
+ layer.innerHTML=marks;layer.setAttribute('transform','translate(0 '+offset+')');layer.style.pointerEvents='none'
+ $('drawing').setAttribute('viewBox',vb)
+ try{localStorage.setItem(key,String(index));$('saved').textContent='Saved in this browser'}catch{$('saved').textContent='Session only'}
+}
+function go(i){index=Math.max(0,Math.min(order.length,i));show()}
+$('next').onclick=()=>go(index+1);$('prev').onclick=()=>go(index-1)
+for(let id of ['phase','pick'])$(id).onchange=e=>go(+e.target.value)
+$('zoom').onclick=()=>{wide=!wide;show()};$('all').onclick=()=>{all=!all;show()}
+$('reset').onclick=()=>{if(!index||confirm('Reset just the V6 guide to step 1?')){wide=all=false;go(0)}}
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.ctrlKey||e.altKey||e.metaKey)return;if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();go(index+(e.key==='ArrowRight'?1:-1))}})
+for(const el of els)el.onclick=()=>go(positions[+el.dataset.a])
+show()
+</script></html>

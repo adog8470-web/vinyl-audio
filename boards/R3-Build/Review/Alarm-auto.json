@@ -1,0 +1,11 @@
+{
+  "alarms": 1,
+  "mode": "auto",
+  "steps": 300,
+  "start": 301536.0218125,
+  "end": 331537.0226875,
+  "edges": 0,
+  "scans": 332536,
+  "overlaps": 0,
+  "unsafe": 0
+}

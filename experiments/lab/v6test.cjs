@@ -1,0 +1,22 @@
+const {chromium}=require('playwright'),fs=require('fs'),assert=require('assert')
+fs.writeFileSync('V6-Beat/Layout.html',fs.readFileSync('lab/v6.html','utf8').replace('PARTS_HERE',fs.readFileSync('lab/v6.json','utf8')))
+;(async()=>{let b=await chromium.launch({channel:'msedge'});try{let p=await b.newPage({viewport:{width:1640,height:1400}})
+p.on('pageerror',console.log)
+await p.goto(require('url').pathToFileURL(process.cwd()+'/V6-Beat/Layout.html').href)
+await p.evaluate(()=>{Date.now=()=>0;update()})
+await p.locator('#visual').screenshot({path:'V6-Beat/Layout.png'})
+await p.setViewportSize({width:940,height:960});await p.locator('#visual').screenshot({path:'lab/v6view.png'})
+console.log(await p.evaluate(()=>{for(let i=0;i<parts.length;i++){$('pick').value=i;$('pick').onchange();if(!document.querySelector('[data-a="'+i+'"]'))throw Error(i)}return parts.length}))
+for(let k of ['timer','timer','mode','mute'])await p.click('#'+k)
+await p.waitForTimeout(120)
+assert((await p.innerText('#state')).includes('Frequency'));assert.equal(await p.innerText('#progress'),'25:00')
+await p.click('#mute')
+for(let [n,expected] of [[1,'Paused'],[2,'Track 2'],[3,'Track 1']]){
+ await p.evaluate(n=>{for(let i=0;i<n;i++)$('media').click()},n)
+ await p.waitForTimeout(510);assert((await p.innerText('#state')).includes(expected));console.log(n,expected)
+}
+await p.click('#timer');await p.click('#timer')
+for(let n=5;n<=60;n+=5){await p.locator('#dial').fill(''+n);assert.equal(await p.innerText('#mins'),n+' min')}
+await p.click('#timer');await p.waitForTimeout(120);assert.equal(await p.innerText('#progress'),'60:00')
+await p.evaluate(()=>{Date.now=()=>3600001;update()});assert.equal(await p.innerText('#progress'),'ALARM');await p.click('#timer');await p.waitForTimeout(120);assert.equal(await p.innerText('#progress'),'Timer idle');console.log('Timer and alarm OK')
+}finally{await b.close()}})()

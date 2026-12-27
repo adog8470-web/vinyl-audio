@@ -1,0 +1,7 @@
+# Keep this mixed Windows and CAD snapshot byte-for-byte on checkout.
+* -text
+*.png binary
+*.stl binary
+*.blend binary
+*.3mf binary
+*.pdf binary

@@ -1,0 +1,18 @@
+# VinylAudio V6 • Center Beat layout
+Open Layout.html in a browser. The same two boards appear in Layout.png. The HTML is a silent local control mockup. No hardware, live audio, PC media automation or firmware is involved. The link lamp represents a simulated connection. Use the selector to focus on one of 68 items. Repeated pin names on different boards refer to different controllers.
+
+## Space and wiring
+A is the R4 Minima display. B is the ELEGOO Uno R3 panel. Each has its own USB connection. No interboard links. The intended breadboards are two 63-column, 830-point boards, oriented with j above a and 1 on the left. Both red power rails and the upper blue rails are empty. The individual red lead labeled 5V is a direct R3 dial feed only. Rail coordinates such as 6.5 in Map.csv refer to the socket between the indicated main-grid columns. Position is approximate. Confirm the actual rail grouping.
+
+A uses 4 red, 6 yellow and 2 green LEDs, 12 individual 2 kΩ resistors and 14 leads. The two green centers share a level and expand outwards through yellow to red in bass mode. Frequency mode uses 12 bands from low to high. The intended host uses automatic sensitivity, with no gain knob.
+
+B uses 4 tactile switches, 1 metal B5K dial with five-hole span, 4 LEDs (green Link, yellow Timer, red Alarm, blue Mute), 4 individual 2 kΩ resistors and 17 jumpers including the 4 short switch returns. The four switches use separate active-low internal pull-ups. The proposed wiper is j32, with outer pins j30 and j34. The drawing assumes a center wiper and an outward-facing body. No shift register, transistor, diode or unverified buzzer is needed. Windows would provide an audible notification in the eventual application.
+
+Both boards use two ground leads for the two halves of their lower blue stripe. The R3 also uses a third GND header for the dial. The LED symbols represent anodes on the left, cathodes on the right. Each resistor runs from row f to the lower blue rail, over an intentionally reserved empty lane. Switch contacts on each side of the trench are assumed common vertically. Verify the loose contacts, unpowered rail isolation, resistor lead reach, knob clearance and wire lengths before release. Keep the previous suspect circuit disconnected. Do not follow these coordinates as an assembly sequence.
+
+## Checks
+The 63-column layout model found 62 occupied sockets on A and 56 on B, no duplicates, no conflicting terminal nets and no modeled straight lead centerlines crossing other occupied sockets. This checks a 2-D model only. Cable bundles beyond the boards, body fit and rated currents of the exact LEDs remain untested. Estimated crowding assumes wires leave on the indicated edge, with the Arduino positioned to minimize overlap. One USB cable per controller.
+
+At 5.25 V assumed maximum and 1.9 kΩ minimum for a 5% resistor, ignoring forward voltage gives a conservative bound of 2.77 mA per LED. All 12 display paths together are at most 33.16 mA. The R4 pinout specifies 8 mA per pin and 60 mA overall. B's four LED paths total at most 11.06 mA. A 5 kΩ dial at 4 kΩ minimum adds at most 1.32 mA from 5 V. These are load estimates, not measured USB draw. See https://docs.arduino.cc/resources/pinouts/ABX00080-full-pinout.pdf and https://docs.arduino.cc/resources/pinouts/A000066-full-pinout.pdf.
+
+The preview was checked for 68 item selections, three media gestures, mode and mute, 5–60 minutes in five-minute steps, and simulated alarm expiry and dismissal. Proposed extra actions: press Timer while counting to cancel, and press it during an alarm to dismiss. This layout has no physical volume knob. No changes were made to previous projects.

@@ -1,0 +1,158 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>V6 • Center Beat guided assembly</title>
+<style>
+*{box-sizing:border-box}body{background:#0b1824;color:#173447;margin:0;font:16px 'Segoe UI',sans-serif}main{max-width:1660px;margin:auto}header,nav,.line{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header{padding:13px 2.3%;color:white}header strong{font-size:21px}header span{color:#ffdb94}header a{margin-left:auto;color:#90eed8}article{background:#f3f7f9;padding:14px 2.3% 12px}button,select{border:1px solid #a8bdc9;background:white;color:#143243;border-radius:8px;cursor:pointer;font:600 15px 'Segoe UI';padding:9px 13px;max-width:100%}button:disabled{opacity:.4;cursor:default}button:hover,select:hover{border-color:#007866}#next{background:#00695d;color:white;min-width:104px}#board{background:#133d53;color:white;padding:7px 12px;border-radius:8px}h2{margin:0;font-size:22px}p{margin:8px 0;line-height:1.4}#term{display:flex;gap:10px;flex-wrap:wrap;margin-top:11px}#term span{border-radius:7px;background:#d9e7ec;padding:7px 10px;font-weight:600}#term b{color:#006152}#term em{font-style:normal;background:#b12754;color:white;border-radius:30px;padding:1px 7px;margin-right:6px}nav{margin-top:12px}#saved{color:#4a6576;font-size:14px;margin-left:auto}#bar{background:#809ba9;height:5px}#fill{background:#78edc1;height:100%;transition:width .2s}svg{display:block;width:100%;max-height:60vh}footer{color:#c9dce3;font-size:14px;padding:10px 2.3%}footer a{color:#90eed8}#phase{margin-left:auto}#alert{color:#83431c;font-weight:600}#count{font-weight:700;color:#00695d} @media(max-width:700px){#phase{margin-left:0}button,select{padding:7px;font-size:14px}h2{font-size:19px}#saved{display:none}header strong{font-size:18px}article{padding:10px}#term span{font-size:14px}svg{max-height:48vh}header span{font-size:14px}}
+</style>
+<main><header><strong>VINYLAUDIO &nbsp;/&nbsp; Center Beat V6</strong><span>Assembly preview · Keep both Arduinos disconnected</span><a href="Layout.html">Interactive layout ↗</a></header>
+<article>
+<div class="line"><span id="board"></span><span id="count"></span><h2 id="title"></h2><select id="phase" aria-label="Choose stage"></select></div>
+<div id="term"></div><p id="hint"></p><p id="alert"></p>
+<nav><button id="prev">← Back</button><button id="next">Next →</button><button id="zoom">Whole board</button><button id="all">All parts</button><select id="pick" aria-label="Choose step"></select><button id="reset">Start over</button><span id="saved"></span></nav></article>
+<div id="bar"><div id="fill"></div></div><svg xmlns="http://www.w3.org/2000/svg" id="drawing" viewBox="0 0 1560 1110"></svg>
+<footer>Rose dots mark the current holes. Earlier parts are faded. Column 1 is on the left and j is at the top. Rail locations use the nearest main-grid columns. Use ← and → to navigate. &nbsp; <a href="Steps.csv">Ordered step list</a></footer></main>
+<script>
+
+const parts=[{"b": "A", "name": "L1", "kind": "led", "labels": [["i4", "D2"], ["i6", "LED1K"]], "wire": "red", "tag": "1"}, {"b": "A", "name": "R1 \u00b7 2 k\u03a9", "kind": "res", "labels": [["f6", "LED1K"], ["-4", "GND"]], "wire": "#99602b", "tag": ""}, {"b": "A", "name": "L1 signal", "kind": "lead", "labels": [["j4", "D2"]], "wire": "#007e76", "tag": "top"}, {"b": "A", "name": "L2", "kind": "led", "labels": [["i9", "D3"], ["i11", "LED2K"]], "wire": "red", "tag": "2"}, {"b": "A", "name": "R2 \u00b7 2 k\u03a9", "kind": "res", "labels": [["f11", "LED2K"], ["-8", "GND"]], "wire": "#99602b", "tag": ""}, {"b": "A", "name": "L2 signal", "kind": "lead", "labels": [["j9", "D3"]], "wire": "#007e76", "tag": "top"}, {"b": "A", "name": "L3", "kind": "led", "labels": [["h14", "D4"], ["h16", "LED3K"]], "wire": "yellow", "tag": "3"}, {"b": "A", "name": "R3 \u00b7 2 k\u03a9", "kind": "res", "labels": [["f16", "LED3K"], ["-12", "GND"]], "wire": "#99602b", "tag": ""}, {"b": "A", "name": "L3 signal", "kind": "lead", "labels": [["j14", "D4"]], "wire": "#007e76", "tag": "top"}, {"b": "A", "name": "L4", "kind": "led", "labels": [["h19", "D5"], ["h21", "LED4K"]], "wire": "yellow", "tag": "4"}, {"b": "A", "name": "R4 \u00b7 2 k\u03a9", "kind": "res", "labels": [["f21", "LED4K"], ["-16", "GND"]], "wire": "#99602b", "tag": ""}, {"b": "A", "name": "L4 signal", "kind": "lead", "labels": [["j19", "D5"]], "wire": "#007e76", "tag": "top"}, {"b": "A", "name": "L5", "kind": "led", "labels": [["g24", "D6"], ["g26", "LED5K"]], "wire": "yellow", "tag": "5"}, {"b": "A", "name": "R5 \u00b7 2 k\u03a9", "kind": "res", "labels": [["f26", "LED5K"], ["-21", "GND"]], "wire": "#99602b", "tag": ""}, {"b": "A", "name": "L5 signal", "kind": "lead", "labels": [["j24", "D6"]], "wire": "#007e76", "tag": "top"}, {"b": "A", "name": "L6", "kind": "led", "labels": [["g28", "D7"], ["g30", "LED6K"]], "wire": "green", "tag": "6"}, {"b": "A", "name": "R6 \u00b7 2 k\u03a9", "kind": "res", "labels": [["f30", "LED6K"], ["-24", "GND"]], "wire": "#99602b", "tag": ""}, {"b": "A", "name": "L6 signal", "kind": "lead", "labels": [["j28", "D7"]], "wire": "#007e76", "tag": "top"}, {"b": "A", "name": "L7", "kind": "led", "labels": [["g34", "D8"], ["g36", "LED7K"]], "wire": "green", "tag": "7"}, {"b": "A", "name": "R7 \u00b7 2 k\u03a9", "kind": "res", "labels": [["f36", "LED7K"], ["-29", "GND"]], "wire": "#99602b", "tag": ""}, {"b": "A", "name": "L7 signal", "kind": "lead", "labels": [["j34", "D8"]], "wire": "#007e76", "tag": "top"}, {"b": "A", "name": "L8", "kind": "led", "labels": [["g38", "D9"], ["g40", "LED8K"]], "wire": "yellow", "tag": "8"}, {"b": "A", "name": "R8 \u00b7 2 k\u03a9", "kind": "res", "labels": [["f40", "LED8K"], ["-32", "GND"]], "wire": "#99602b", "tag": ""}, {"b": "A", "name": "L8 signal", "kind": "lead", "labels": [["j38", "D9"]], "wire": "#007e76", "tag": "top"}, {"b": "A", "name": "L9", "kind": "led", "labels": [["h43", "D10"], ["h45", "LED9K"]], "wire": "yellow", "tag": "9"}, {"b": "A", "name": "R9 \u00b7 2 k\u03a9", "kind": "res", "labels": [["f45", "LED9K"], ["-36", "GND"]], "wire": "#99602b", "tag": ""}, {"b": "A", "name": "L9 signal", "kind": "lead", "labels": [["j43", "D10"]], "wire": "#007e76", "tag": "top"}, {"b": "A", "name": "L10", "kind": "led", "labels": [["h48", "D11"], ["h50", "LED10K"]], "wire": "yellow", "tag": "10"}, {"b": "A", "name": "R10 \u00b7 2 k\u03a9", "kind": "res", "labels": [["f50", "LED10K"], ["-41", "GND"]], "wire": "#99602b", "tag": ""}, {"b": "A", "name": "L10 signal", "kind": "lead", "labels": [["j48", "D11"]], "wire": "#007e76", "tag": "top"}, {"b": "A", "name": "L11", "kind": "led", "labels": [["i53", "D12"], ["i55", "LED11K"]], "wire": "red", "tag": "11"}, {"b": "A", "name": "R11 \u00b7 2 k\u03a9", "kind": "res", "labels": [["f55", "LED11K"], ["-45", "GND"]], "wire": "#99602b", "tag": ""}, {"b": "A", "name": "L11 signal", "kind": "lead", "labels": [["j53", "D12"]], "wire": "#007e76", "tag": "top"}, {"b": "A", "name": "L12", "kind": "led", "labels": [["i58", "A0"], ["i60", "LED12K"]], "wire": "red", "tag": "12"}, {"b": "A", "name": "R12 \u00b7 2 k\u03a9", "kind": "res", "labels": [["f60", "LED12K"], ["-49", "GND"]], "wire": "#99602b", "tag": ""}, {"b": "A", "name": "L12 signal", "kind": "lead", "labels": [["j58", "A0"]], "wire": "#007e76", "tag": "top"}, {"b": "B", "name": "Link", "kind": "led", "labels": [["h12", "D6"], ["h14", "LED1K"]], "wire": "green", "tag": "1"}, {"b": "B", "name": "R1 \u00b7 2 k\u03a9", "kind": "res", "labels": [["f14", "LED1K"], ["-11", "GND"]], "wire": "#99602b", "tag": ""}, {"b": "B", "name": "Link signal", "kind": "lead", "labels": [["j12", "D6"]], "wire": "#007e76", "tag": "top"}, {"b": "B", "name": "Timer", "kind": "led", "labels": [["h24", "D7"], ["h26", "LED2K"]], "wire": "yellow", "tag": "2"}, {"b": "B", "name": "R2 \u00b7 2 k\u03a9", "kind": "res", "labels": [["f26", "LED2K"], ["-21", "GND"]], "wire": "#99602b", "tag": ""}, {"b": "B", "name": "Timer signal", "kind": "lead", "labels": [["j24", "D7"]], "wire": "#007e76", "tag": "top"}, {"b": "B", "name": "Alarm", "kind": "led", "labels": [["h38", "D8"], ["h40", "LED3K"]], "wire": "red", "tag": "3"}, {"b": "B", "name": "R3 \u00b7 2 k\u03a9", "kind": "res", "labels": [["f40", "LED3K"], ["-32", "GND"]], "wire": "#99602b", "tag": ""}, {"b": "B", "name": "Alarm signal", "kind": "lead", "labels": [["j38", "D8"]], "wire": "#007e76", "tag": "top"}, {"b": "B", "name": "Mute", "kind": "led", "labels": [["h50", "D9"], ["h52", "LED4K"]], "wire": "blue", "tag": "4"}, {"b": "B", "name": "R4 \u00b7 2 k\u03a9", "kind": "res", "labels": [["f52", "LED4K"], ["-42", "GND"]], "wire": "#99602b", "tag": ""}, {"b": "B", "name": "Mute signal", "kind": "lead", "labels": [["j50", "D9"]], "wire": "#007e76", "tag": "top"}, {"b": "B", "name": "Media", "kind": "switch", "labels": [["f6", "D2"], ["e6", "D2"], ["f8", "GND"], ["e8", "GND"]], "wire": "#132438", "tag": "0"}, {"b": "B", "name": "Media signal", "kind": "lead", "labels": [["j6", "D2"]], "wire": "#6a55b5", "tag": "top"}, {"b": "B", "name": "Media return", "kind": "short", "labels": [["b8", "GND"], ["-6", "GND"]], "wire": "#253643", "tag": ""}, {"b": "B", "name": "Timer key", "kind": "switch", "labels": [["f18", "D3"], ["e18", "D3"], ["f20", "GND"], ["e20", "GND"]], "wire": "#132438", "tag": "1"}, {"b": "B", "name": "Timer key signal", "kind": "lead", "labels": [["j18", "D3"]], "wire": "#6a55b5", "tag": "top"}, {"b": "B", "name": "Timer key return", "kind": "short", "labels": [["b20", "GND"], ["-16", "GND"]], "wire": "#253643", "tag": ""}, {"b": "B", "name": "Mode", "kind": "switch", "labels": [["f44", "D4"], ["e44", "D4"], ["f46", "GND"], ["e46", "GND"]], "wire": "#132438", "tag": "2"}, {"b": "B", "name": "Mode signal", "kind": "lead", "labels": [["j44", "D4"]], "wire": "#6a55b5", "tag": "top"}, {"b": "B", "name": "Mode return", "kind": "short", "labels": [["b46", "GND"], ["-37", "GND"]], "wire": "#253643", "tag": ""}, {"b": "B", "name": "Mute key", "kind": "switch", "labels": [["f56", "D5"], ["e56", "D5"], ["f58", "GND"], ["e58", "GND"]], "wire": "#132438", "tag": "3"}, {"b": "B", "name": "Mute key signal", "kind": "lead", "labels": [["j56", "D5"]], "wire": "#6a55b5", "tag": "top"}, {"b": "B", "name": "Mute key return", "kind": "short", "labels": [["b58", "GND"], ["-47", "GND"]], "wire": "#253643", "tag": ""}, {"b": "B", "name": "B5K timer", "kind": "dial", "labels": [["j30", "5V"], ["j32", "A0"], ["j34", "GND"]], "wire": "#d17a21", "tag": ""}, {"b": "B", "name": "Dial 5V", "kind": "lead", "labels": [["f30", "5V"]], "wire": "#db3343", "tag": "bottom"}, {"b": "B", "name": "Dial A0", "kind": "lead", "labels": [["f32", "A0"]], "wire": "#ba661a", "tag": "bottom"}, {"b": "B", "name": "Dial GND", "kind": "lead", "labels": [["f34", "GND"]], "wire": "#253643", "tag": "bottom"}, {"b": "A", "name": "left ground", "kind": "lead", "labels": [["-1", "GND"]], "wire": "#253643", "tag": "bottom"}, {"b": "A", "name": "right ground", "kind": "lead", "labels": [["-50", "GND"]], "wire": "#253643", "tag": "bottom"}, {"b": "B", "name": "left ground", "kind": "lead", "labels": [["-1", "GND"]], "wire": "#253643", "tag": "bottom"}, {"b": "B", "name": "right ground", "kind": "lead", "labels": [["-50", "GND"]], "wire": "#253643", "tag": "bottom"}],$=id=>document.getElementById(id),rows='jihgfedcba',X=i=>76+22*i,ink='#173447',white='#fff',mint='#79e7c4',rail=n=>n+1.5+Math.floor((n-1)/5)
+function xy(h){return h[0]==='-'?[X(rail(+h.slice(1))),403]:[X(+h.slice(1)),156+19*rows.indexOf(h[0])+(rows.indexOf(h[0])>4?38:0)]}
+function box(x,y,w,h,c,r=7){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>'}
+function dot(x,y,r,c){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'}
+function line(x,y,u,v,c,w=4){return '<path d="M'+x+' '+y+' L'+u+' '+v+'" fill="none" stroke="'+c+'" stroke-linecap="round"/>'}
+function tx(x,y,t,z=16,c=ink,anchor='middle'){return '<text x="'+x+'" y="'+y+'" font-size="'+z+'" font-weight="650" font-family="Segoe UI,Arial" text-anchor="'+anchor+'" fill="'+c+'">'+t+'</text>'}
+function wrap(content,attr){return '<g '+attr+'>'+content+'</g>'}
+function board(b){
+let a=b==='A',s=box(12,4,1536,534,'#102535',20)
+s+=tx(40,43,a?'A   /   BASS DISPLAY':'B   /   CONTROL PANEL',25,mint,'start')+tx(442,41,a?'UNO R4 MINIMA':'ELEGOO UNO R3',18,white,'start')
+s+=tx(1514,42,a?'Build  2/5      •      Wire crowding  2/5':'Build  3/5      •      Wire crowding  2/5',19,'#c1dae7','end')
+s+=box(43,105,1474,328,'#f5f8f7',14)+box(83,246,1396,29,'#dae3e5',4)
+for(let i=0;i<10;i++){
+ let y=xy(rows[i]+'1')[1]
+ for(let k=1;k<=63;k++){
+ s+=box(X(k)-4,y-4,8,8,'#9baeb5',2)
+ if((k===1||k%5===0)&&(i===0||i===9))s+=tx(X(k),i===0?147:348,k,12,'#486677')
+ }
+ for(let x of [65,1494])s+=tx(x,y+4,rows[i],14)
+}
+for(let y of [115,130,381,403]){
+ let plus=y===115||y===381,color=plus?'#da6670':'#407ebf'
+ s+=line(85,y+(plus?-6:7),1478,y+(plus?-6:7),color,2)+tx(66,y+5,plus?'+':'−',15,color)
+ for(let i=1;i<=50;i++)s+=dot(X(rail(i)),y,3.6,'#8a9aa3')
+}
+for(let [i,p] of parts.entries()){
+ if(p.b!==b)continue
+ const pts=p.labels.map(t=>xy(t[0])),[x,y]=pts[0],[u,v]=pts[1]||pts[0],cx=(x+u)/2,cy=(y+v)/2
+ let g='',action=''
+ if(p.kind==='led'){
+ const id=b+p.tag
+ g=line(x,y,u,v,'#708695')+dot(cx,y,20,'#304454')+'<circle id="'+id+'" cx="'+cx+'" cy="'+y+'" r="17" fill="'+p.wire+'"/>'+dot(cx-5,y-6,4,'#ffffffa0')
+ if(!a)g+=box(cx-35,206,70,21,'#f5f8f7')+tx(cx,222,p.name,16)
+ }else if(p.kind==='lead'){
+ let top=p.tag==='top',h=top?81:459
+ g=line(x,y,x,h,p.wire,5)+dot(x,y,5,p.wire)+box(x-20,h-14,40,28,p.wire)+tx(x,h+5,p.labels[0][1],14,white)
+ }else if(p.kind==='res'){
+ g=line(x,y,u,v,'#647583')+box(cx-11,cy-25,22,50,'#d9aa70')+tx(cx,cy+5,'2k',15)
+ }else if(p.kind==='short')g=line(x,y,u,v,ink)+dot(x,y,5,ink)+dot(u,v,5,ink)
+ else if(p.kind==='switch'){
+ const z=x+22,title=['MEDIA','TIMER','MODE','MUTE'][p.tag];action='data-k="'+title.toLowerCase()+'"'
+ g=box(z-34,226,68,69,'#344551')+box(z-30,230,60,61,'#bfc8ce')+dot(z,259,23,'#11222b')+dot(z-1,257,18,'#263f50')+box(z-40,298,80,22,white)+tx(z,315,title,16)
+ }else{
+ for(let [j,[a1,b1]] of pts.entries())g+=line(a1,b1,a1,109,'#8d9da5',7)
+ g+=dot(u,124,66,'#ad8741')+dot(u,124,62,'#d6e2e5')+dot(u,124,56,'#10222b')+dot(u,124,46,'#233c4a')+line(u,73,u,87,white,5)+tx(u,130,'B5K',17,white)+box(u-56,188,112,23,'#eff4f4')+tx(u,205,'MINUTES',15)
+ }
+ s+=wrap(g,'data-a="'+i+'" '+action+' data-b="'+b+'"')
+}
+s+=tx(780,510,a?'BASS    /    Green center → yellow → red ends                 FREQUENCY    /    Low → high, left to right':'MEDIA    /    1 Play or pause   ·   2 Next   ·   3 Previous          TIMER    /    Press → dial → press          MODE    /    Bass or frequency          MUTE    /    Toggle',a?19:17,white)
+return wrap(s,'transform="translate(0 '+(a?0:553)+')"')
+}
+$('drawing').innerHTML=board('A')+board('B')
+
+const stages=[['A','Display resistors','res'],['A','Bass LEDs','led'],['A','Display leads','lead'],['B','Indicator resistors','res'],['B','Buttons','switch'],['B','Button grounds','short'],['B','Status lights','led'],['B','Timer dial','dial'],['B','Control leads','lead']]
+let order=[],index=0,wide=false,all=false
+const key='vinyl.v6.centerbeat.guide1',els=[...document.querySelectorAll('[data-a]')]
+const label=h=>{if(h[0]!=='-')return h;let n=rail(+h.slice(1));return 'lower blue − by '+Math.floor(n)+'–'+Math.ceil(n)}
+const boardName=b=>b==='A'?'A · Display / R4 Minima':'B · Controls / Uno R3'
+function describe(p){
+ let [a,b]=p.labels,one=label(a[0]),two=b?label(b[0]):'',name=p.name,detail=[],hint='',alert=''
+ if(p.kind==='res'){
+ name+=' resistor';detail=[[one,'either lead'],[two,'other lead']]
+ hint='This resistor spans the center groove. The lower end reaches the blue stripe, passing over the red stripe without touching it. Either orientation works.'
+ alert='Check that the leads reach without tension. A shorter resistor needs a revised route.'
+ }else if(p.kind==='led'){
+ name+=' · '+p.wire+' LED';detail=[[one,'anode (+)'],[two,'cathode (−)']]
+ hint='The anode is normally the longer leg. The flat edge faces right, toward the resistor column. The middle hole stays empty.'
+ }else if(p.kind==='switch'){
+ name+=' button';detail=p.labels.map(([h,n],i)=>[h,i<2?'signal side':'ground side'])
+ hint='The button straddles the center groove. Pins 1 and 2 form one internally connected pair, pins 3 and 4 the other.'
+ alert='Confirm the loose switch pairs with an unpowered continuity test. Stop if its pin spacing or contact layout differs.'
+ }else if(p.kind==='short'){
+ detail=[[one,'button return'],[two,'ground']]
+ hint='This short ground link belongs only to the button. The lower blue stripe is the destination. The red stripe stays empty.'
+ }else if(p.kind==='dial'){
+ name='B5K · Timer dial';detail=[[one,'5V side'],['j32','center wiper'],['j34','GND side']]
+ hint='The pin pattern is j30, skip j31, j32, skip j33, j34. The knob body faces outward over the top edge.'
+ alert='Confirm the center wiper and body clearance. Never force the feet or let metal touch another contact.'
+ }else{
+ const model=p.b==='A'?'R4':'R3'
+ name+=' · '+a[1];detail=[[one,'board '+p.b],[model+' '+a[1],'header']]
+ hint='The labeled rectangle is a destination on the '+model+', not another breadboard hole. '+(p.tag==='top'?'The wire exits above the board.':'The wire exits below the board.')
+ if(a[1]==='GND')hint+=' Use a separate GND header for each ground lead.'
+ if(a[1]==='5V')hint='Only the timer dial uses 5V. This lead goes to the R3 5V header, not VIN or a red rail.'
+ alert='Reference only. No Arduino connections or power until the complete V6 build is checked.'
+ }
+ return {name,detail,hint,alert}
+}
+stages.forEach(([b,name,kind],stage)=>{
+ let group=parts.map((p,i)=>({...p,i,stage,...describe(p)})).filter(p=>p.kind===kind&&p.b===b)
+ if(kind==='lead')group.sort((p,q)=>{const k=t=>t.labels[0][1]==='5V'?5000:(t.tag==='top'?0:2000)+xy(t.labels[0][0])[0];return k(p)-k(q)})
+ $('phase').add(new Option(b+' • '+name+'  ('+(order.length+1)+'–'+(order.length+group.length)+')',order.length))
+ order.push(...group)
+})
+order.forEach((p,i)=>$('pick').add(new Option((i+1)+' · '+p.b+' · '+p.name,i)))
+const positions=Object.fromEntries(order.map((p,i)=>[p.i,i]))
+try{let n=Number(localStorage.getItem(key));if(Number.isInteger(n)&&n>=0&&n<=order.length)index=n}catch{}
+const layer=document.createElementNS('http://www.w3.org/2000/svg','g');layer.id='marks';$('drawing').append(layer)
+function show(){
+ const done=index===order.length,p=order[Math.min(index,order.length-1)],b=p.b,offset=b==='B'?553:0
+ $('board').textContent=done?'Both boards':boardName(b)
+ $('title').textContent=done?'Layout review complete':p.name
+ $('count').textContent=done?'68 / 68':'Step '+(index+1)+' of 68'
+ $('phase').value=order.findIndex(q=>q.stage===p.stage);$('pick').value=done?'':index
+ $('term').innerHTML=done?'':p.detail.map(([place,role],i)=>'<span><em>'+(i+1)+'</em><b>'+place+'</b> · '+role+'</span>').join('')
+ $('hint').textContent=done?'All 68 items are accounted for. Keep the existing V4 setup intact.':p.hint
+ $('alert').textContent=done?'This walkthrough does not verify the circuit or install V6 firmware.':p.alert
+ $('prev').disabled=index===0;$('next').disabled=done;$('next').textContent=index===67?'Finish ✓':index===37?'Board B →':'Next →'
+ $('zoom').disabled=done;$('all').disabled=done;$('zoom').textContent=wide?'Focus step':'Whole board';$('all').textContent=all?'Only earlier parts':'All parts'
+ $('fill').style.width=(index/68*100)+'%'
+ for(const el of els){
+ const i=positions[+el.dataset.a]
+ el.style.display=done||all||i<=index?'':'none'
+ el.style.opacity=done||i===index?'1':i<index?'.44':'.13'
+ }
+ let marks='',vb=done?'0 0 1560 1110':'0 '+offset+' 1560 550'
+ if(!done){
+ const pts=p.labels.map(([h])=>xy(h))
+ if(p.kind==='lead')pts.push([pts[0][0],p.tag==='top'?81:459])
+ pts.forEach(([x,y],i)=>{
+ let shift=0
+ if(p.kind==='lead'&&i===1){shift=42;marks+=line(x+19,y,x+shift,y,'#b72054')}
+ marks+=dot(x+shift,y,10,white)+dot(x+shift,y,8.7,'#b72054')+tx(x+shift,y+4,i+1,12,white)
+ })
+ if(!wide){
+ let xs=pts.map(t=>t[0]),ys=pts.map(t=>t[1])
+ if(p.kind==='dial')ys.push(51)
+ const h=Math.max(265,Math.max(...ys)-Math.min(...ys)+118),width=Math.max(440,h*1.6)
+ const left=Math.max(0,Math.min(1560-width,(Math.min(...xs)+Math.max(...xs)-width)/2)),top=Math.max(0,Math.min(546-h,(Math.max(...ys)+Math.min(...ys)-h)/2))
+ vb=[left,offset+top,width,h].join(' ')
+ }
+ }
+ layer.innerHTML=marks;layer.setAttribute('transform','translate(0 '+offset+')');layer.style.pointerEvents='none'
+ $('drawing').setAttribute('viewBox',vb)
+ try{localStorage.setItem(key,String(index));$('saved').textContent='Saved in this browser'}catch{$('saved').textContent='Session only'}
+}
+function go(i){index=Math.max(0,Math.min(order.length,i));show()}
+$('next').onclick=()=>go(index+1);$('prev').onclick=()=>go(index-1)
+for(let id of ['phase','pick'])$(id).onchange=e=>go(+e.target.value)
+$('zoom').onclick=()=>{wide=!wide;show()};$('all').onclick=()=>{all=!all;show()}
+$('reset').onclick=()=>{if(!index||confirm('Reset just the V6 guide to step 1?')){wide=all=false;go(0)}}
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.ctrlKey||e.altKey||e.metaKey)return;if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();go(index+(e.key==='ArrowRight'?1:-1))}})
+for(const el of els)el.onclick=()=>go(positions[+el.dataset.a])
+show()
+</script></html>

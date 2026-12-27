@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Center Beat V6 • Browser demo</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:clamp(14px,4vw,48px);max-width:1060px;font:16px system-ui;background:#09151e;color:#f1f6f6}header,.row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}h1{font-size:29px;margin:0;letter-spacing:-1px}small,output{color:#8be6cc;font:bold 14px monospace}section{border:1px solid #314854;border-radius:18px;background:#112431;margin-top:20px;padding:20px}.display{background:linear-gradient(136deg,#192f3b,#0c1c27)}#lights{display:grid;grid-template-columns:repeat(12,1fr);gap:1%;padding:24px 0 48px}i{display:block;border-radius:50%;width:70%;aspect-ratio:1;justify-self:center;align-self:center;background:#28404a;box-shadow:inset 0 3px 8px #08151b}i.lit{background:radial-gradient(circle at 40% 32%,white 0%,currentColor 45%,currentColor 100%);box-shadow:0 0 24px currentColor;opacity:var(--light,1)}button,select,textarea{font:600 15px system-ui;background:#203b4b;color:white;border:1px solid #45616f;padding:11px;border-radius:10px;cursor:pointer}button:hover,select:hover{border-color:#88ebc9}button:active,.on{background:#85e4c1;color:#09222e}.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:18px}.keys button{min-height:58px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}p{font-size:14px;color:#b9ccd6;line-height:1.55;margin-bottom:0}label{display:block;margin-top:17px}input{accent-color:#77e1bb;width:100%;margin-top:10px}output{float:right}#states{display:flex;justify-content:space-around;gap:10px;flex-wrap:wrap;color:#94a8b4;font:bold 14px monospace}#states span:before{content:'● ';color:#476372}.yes:before{color:var(--c)!important}#time{font:bold 24px monospace}#notice{color:#ffcf89;min-height:24px}textarea{display:block;width:100%;font:15px monospace;margin:10px 0;cursor:text}summary{cursor:pointer}footer{margin-top:20px;font-size:14px;color:#aec7d5}@media(max-width:690px){.grid{display:block}.keys{grid-template-columns:1fr 1fr}section{padding:14px}}
+</style>
+<header><h1>Center Beat <small>V6</small></h1><small>OFFLINE &nbsp; / &nbsp; SIMULATED INPUT</small></header>
+<section class="display">
+<div class="row"><select id="mode" aria-label="Visualization mode"></select><b id="track"></b><span id="time"></span></div>
+<div id="lights"></div>
+<div id="states"><span style="--c:#65edbe">LINK</span><span style="--c:#ffd166">TIMER</span><span style="--c:#ff6358">ALARM</span><span style="--c:#72afff">MUTE</span></div>
+</section>
+<div class="keys"><button id="media">Media</button><button id="timer">Timer</button><button id="change">Mode</button><button id="mute">Mute</button></div>
+<p id="notice" aria-live="polite">Mode cycles Bass → Frequency → Inverted bass → Center bass → Outside bass. Countdown joins during a timer.</p>
+<div class="grid">
+<section><div class="row"><small>01 / COUNTDOWN</small><b id="state"></b></div>
+<label>Timer dial<output id="minutes"></output><input id="dial" type="range" min="5" max="60" step="5" value="25"></label>
+<div class="keys" style="grid-template-columns:1fr 1fr"><button id="pause">Pause / resume</button><button id="clear">Clear</button><button id="focus">Focus · 25 min</button><button id="fast">Last 3 seconds</button></div>
+<p>Press Timer, turn the dial, then press Timer again. Double-tap Timer to cancel.</p></section>
+<section><small>02 / DISPLAY &amp; AUDIO</small>
+<label>Brightness<output id="brightness"></output><input type="range" min="5" max="100" step="5" value="100" id="bright"></label>
+<label>Simulated volume<output id="volume"></output><input type="range" value="40" id="vol"></label>
+<div class="keys" style="grid-template-columns:1fr 1fr"><button id="boot">Startup</button><button id="output">Output · PC</button><button id="sleep">Sleep</button><button id="extra">Next mode</button></div>
+<p>Media taps within 350 ms &nbsp;•&nbsp; 1 play/pause, 2 next, 3 previous.</p></section>
+</div>
+<section><details><summary>Custom LED frames</summary><p>One 12-digit frame per line. 1 turns a light on. The left digit controls the left red LED.</p><textarea rows="5" id="frames" aria-label="Custom frames"></textarea><button id="apply">Preview custom</button><span id="error"></span></details></section>
+<footer>Browser preview only. All activity, volume, BPM and computer stats are simulated. No Arduino, audio capture, Windows control, network or installation required.</footer>
+<script>
+const $=id=>document.getElementById(id),modes=['Bass','Frequency','Stereo','VU','Peak hold','Beat','Mirror','Wave','CPU','RAM','Clock','Custom','Inverted bass','Center bass','Outside bass'],now=()=>performance.now()/1000
+modes.forEach(name=>$('mode').add(new Option(name,name)))
+const lamps=Array.from({length:12},(_,i)=>{let lamp=document.createElement('i'),d=Math.min(i,11-i);lamp.style.color=d<2?'#fe4656':d<5?'#ffc334':'#39e8a1';lamp.style.transform='translateY('+d*5+'px)';return $('lights').appendChild(lamp)})
+let frames=[96,144,264,516,1026,2049,1026,516,264,144],state='idle',end=0,left=0,track=1,play=true,mute=false,sleep=false,bt=false,taps=0,id,mode=0,fx='startup',start=now(),peak=0,silentAt=now()
+$('frames').value=frames.map(x=>x.toString(2).padStart(12,'0').split('').reverse().join('')).join('\n')
+const bar=n=>(1<<Math.min(12,Math.max(0,Math.round(n))))-1
+function pair(a,b=a){let v=0;for(let i=0;i<6;i++){if(i<Math.round(a))v|=1<<(5-i);if(i<Math.round(b))v|=1<<(6+i)}return v}
+function notice(s){$('notice').textContent=s}
+function effect(s){start=now();fx=s;sleep=false;silentAt=now()}
+let countdown=false,total=1,lastTimer=-100
+function choose(i){countdown=false;mode=i;$('mode').selectedIndex=i;effect('');notice(modes[i]+(i===10?' • Hours on the left, minutes on the right.':' mode'))}
+$('mode').onchange=e=>choose(e.target.selectedIndex)
+$('change').onclick=()=>{if(!countdown&&mode===14&&['running','paused'].includes(state)){countdown=true;effect('');notice('Countdown • 5 minutes per LED')}else choose(mode===0?1:mode===1?12:mode===12?13:mode===13?14:0)}
+$('extra').onclick=()=>choose((mode+1)%modes.length)
+$('apply').onclick=()=>{let a=$('frames').value.trim().split(/[\n,]+/).map(x=>x.trim());if(!a.every(x=>/^[01]{12}$/.test(x))){$('error').textContent=' Each frame needs 12 zeros or ones.';return}$('error').textContent='';frames=a.map(x=>parseInt(x.split('').reverse().join(''),2));choose(11)}
+$('media').onclick=()=>{clearTimeout(id);taps++;notice('Media taps: '+taps);let fire=()=>{if(taps===1)play=!play;else track=(track-1+(taps===2?1:5))%6+1;notice(play?'Playing track '+track:'Paused');taps=0;effect('')};if(taps===3)fire();else id=setTimeout(fire,350)}
+$('mute').onclick=()=>{mute=!mute;effect('mute');notice(mute?'Muted':'Unmuted')}
+$('vol').oninput=()=>effect('vol')
+$('output').onclick=()=>{bt=!bt;$('output').textContent='Output · '+(bt?'Bluetooth':'PC');notice('Simulated output changed.')}
+$('boot').onclick=()=>effect('startup')
+$('sleep').onclick=()=>{sleep=!sleep;silentAt=now()}
+function run(s,resume=false){lastTimer=-100;if(!resume){total=s;countdown=false}state='running';end=now()+s;effect('time');notice('Countdown started')}
+function cancel(){countdown=false;state='idle';effect('');notice('Timer cleared')}
+$('timer').onclick=()=>{if(state==='idle'){state='setup';notice('Choose minutes, then press Timer again.')}else if(state==='setup')run(60*+$('dial').value);else if(state==='alarm'||now()-lastTimer<=.45)cancel();else{lastTimer=now();notice('Double-tap Timer to cancel')}}
+$('pause').onclick=()=>{if(state==='running'){left=end-now();state='paused';notice('Paused')}else if(state==='paused')run(left,true)}
+$('clear').onclick=cancel;$('focus').onclick=()=>run(1500);$('fast').onclick=()=>run(3)
+function render(){
+ let t=now(),age=t-start,beat=t%.5,level=6*Math.exp(-5*beat),right=3+2*Math.sin(7*t),bits=0
+ if(play&&!mute)silentAt=t
+ if(state==='running'&&t>=end){state='alarm';end=t+30;notice('Time is up • press Timer to dismiss')}
+ if(state==='alarm'&&t>=end)cancel()
+ let sec=Math.ceil(state==='running'?end-t:state==='paused'?left:state==='setup'?60*+$('dial').value:0)
+ $('state').textContent=state;$('time').textContent=[Math.floor(sec/60),sec%60].map(v=>String(v).padStart(2,'0')).join(':')
+ $('dial').disabled=state!=='setup';$('minutes').textContent=$('dial').value+' min';$('volume').textContent=$('vol').value+'%';$('brightness').textContent=$('bright').value+'%'
+ $('lights').style.setProperty('--light',$('bright').value/100)
+ $('track').textContent=(play?'Track '+track+' · 120 BPM':'Paused')
+ $('sleep').textContent=sleep?'Wake':'Sleep'
+ ;[true,state==='running'||(['paused','setup'].includes(state)&&Math.floor(t*3)%2===0),state==='alarm',mute].forEach((v,i)=>$('states').children[i].classList.toggle('yes',!!v))
+ $('mute').classList.toggle('on',mute);$('timer').classList.toggle('on',state!=='idle')
+ peak=Math.max(peak-.12,level*2)
+ if(state==='alarm')bits=Math.floor(t*4)%2?0:4095
+ else if(state==='setup')bits=bar(Math.ceil(sec/300))
+ else if(countdown&&['running','paused'].includes(state)&&!sleep){bits=bar(Math.ceil(sec/300)-(t%1>=.65?1:0))}
+ else if(sleep)bits=0
+ else if(fx==='startup'&&age<.96)bits=1<<Math.floor(age/.08)
+ else if(fx==='time'&&age<1.25)bits=bar(Math.ceil(sec/300))
+ else if(fx==='vol'&&age<1)bits=bar($('vol').value*.12)
+ else if(fx==='mute'&&age<.5)bits=pair((mute?.5-age:age)*12)
+ else if(!mute){
+  if(mode===8)bits=bar(6+4*Math.sin(t*2))
+  else if(mode===9)bits=bar(7+Math.sin(t))
+  else if(mode===10){let d=new Date();bits=(d.getHours()<<7)|(d.getSeconds()%2<<6)|d.getMinutes()}
+  else if(mode===11&&t-silentAt<60)bits=frames[Math.floor(t*9)%frames.length]
+  else if(play){
+   if(mode===0)bits=bar(level*2)
+   if(mode===12)bits=parseInt(bar(level*2).toString(2).padStart(12,'0').split('').reverse().join(''),2)
+   if(mode===13)bits=pair(level)
+   if(mode===14)bits=4095^pair(6-level)
+   if(mode===1)for(let i=0;i<12;i++){if(Math.sin(i*track+t*7)+Math.cos(i/2+t*4)>.2)bits|=1<<i}
+   if(mode===2)bits=pair(level,right)
+   if(mode===3)bits=bar(level*2)
+   if(mode===4)bits=bar(level*2)|(1<<Math.max(0,Math.round(peak)-1))
+   if(mode===5)bits=pair(Math.max(0,6-beat*24))
+   if(mode===6)bits=4095^pair(6-level)
+   if(mode===7)for(let i=0;i<12;i++){if(Math.sin(i*.8-t*6)>0)bits|=1<<i}
+  }
+ }
+ lamps.forEach((l,i)=>l.classList.toggle('lit',!!(bits&(1<<i))))
+}
+render();setInterval(render,30)
+</script></html>
+

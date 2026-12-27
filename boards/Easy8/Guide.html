@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VinylAudio • Easy 8</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f5;color:#153344;font:17px system-ui}header{background:#102f3f;color:white;padding:16px 4%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}header strong{font-size:23px}header span{color:#8eeace}main{margin:18px auto;width:95%;max-width:1450px}article{border-radius:16px;background:white;padding:16px 22px}nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}button,select{padding:10px 14px;font:600 16px system-ui;cursor:pointer;background:white;border:1px solid #afc4ca;color:#143643;border-radius:9px}#next{background:#056c62;color:white}button:disabled{opacity:.45}h2{margin:13px 0 6px;font-size:23px}p{line-height:1.5;margin:4px 0}#msg{color:#7f4318;background:#fff2d9;padding:10px;border-radius:8px;margin-top:10px}svg{width:100%;max-height:62vh;display:block;margin-top:12px}b{color:#00685e}footer{font-size:15px;color:#425c67}#count{font-weight:bold;color:#00685e} @media(max-width:700px){main{width:100%}article{padding:12px}button,select{font-size:14px;padding:8px}}
+</style>
+<header><strong>VinylAudio &nbsp; / &nbsp; Easy 8</strong><span>Uno R3 &nbsp; • &nbsp; Spare breadboard &nbsp; • &nbsp; USB unplugged</span></header>
+<main><article><nav><button id="prev">← Back</button><button id="next">Next →</button><span id="count"></span><select id="pick" aria-label="Jump to step"></select><button id="full">Overview</button></nav>
+<h2 id="title"></h2><p id="desc"></p><div id="msg">Leave the original board isolated. No 5V, VIN, 3.3V, red rail or external power connection.</div></article>
+<svg id="board" viewBox="0 0 1500 570" xmlns="http://www.w3.org/2000/svg"></svg>
+<footer><p><b>Reading the map</b> &nbsp; Only the lower half of the board is used. Column 1 is on the left, row a nearest the bottom rails. The pin labels above are wire destinations, not physical header spacing.</p>
+<p><b>Parts</b> &nbsp; 8 red LEDs, 8 resistors marked 2 kΩ, 8 signal wires and 2 ground wires. Use the kit bag labels. Never move wires under power.</p></footer></main>
+<script>
+const $=id=>document.getElementById(id),x=n=>72+n*21.5, y={a:342,b:310,c:278,d:246,e:214},cols=[4,11,18,25,36,43,50,57],rail=i=>x(i+1.5+Math.floor((i-1)/5))
+const steps=[['Start here','Use an empty spare breadboard. Leave the R3 disconnected from both boards. Orient the spare with 1 at the left, e by the groove and a nearest the lower rails. Check that the lower blue stripe is the negative rail.']]
+let shapes=[],used=new Set()
+function claim(a){if(used.has(a))throw Error(a);used.add(a)}
+const line=(x,y,u,v,c,w=5)=>'<path d="M'+x+' '+y+' L'+u+' '+v+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'
+const rect=(x,y,w,h,c,r=6)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" rx="'+r+'"/>'
+const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
+const txt=(x,y,t,n=16,c='#143647')=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="middle" font-family="Segoe UI,Arial" font-size="'+n+'" font-weight="600">'+t+'</text>'
+let base=rect(18,135,1464,395,'white',18)+rect(70,147,1380,28,'#dce7eb')
+for(let [r,v] of Object.entries(y)){
+ base+=txt(47,v+6,r,21)+txt(1454,v+6,r,21)
+ for(let i=1;i<=63;i++)base+=rect(x(i)-5,v-5,10,10,'#91a6b3',2)
+}
+for(let i=1;i<=63;i++)if(i===1||i%5===0)base+=txt(x(i),380,i,16)
+for(let [h,c,t] of [[438,'#c73642','+'],[477,'#2077b0','−']]){
+ base+=line(81,h+(t==='+'?-19:19),1435,h+(t==='+'?-19:19),c,3)+txt(49,h+7,t,23,c)
+ for(let i=1;i<=50;i++)base+=rect(rail(i)-5,h-5,10,10,'#879cac',2)
+}
+function add(title,desc,center,art){steps.push([title,desc,center]);shapes.push([steps.length-1,art])}
+for(let i=0;i<8;i++){
+ let a=cols[i],k=a+1,u=x(a),v=x(k),pin='D'+(2+i),num=i+1
+ if(i===0||i===4){
+ let h=i?50:1,b=rail(h);claim('rail'+h)
+ add('Ground • '+(i?'right':'left')+' half','Use '+(i?'a second':'one')+' R3 GND pin and the '+(i?'last':'first')+' socket of the lower blue (−) stripe. USB stays unplugged. No rail bridge is needed.',b,line(b,477,b,539,'#192936',6)+dot(b,477,8,'#172c35')+rect(b-41,527,82,36,'#192936')+txt(b,551,'GND',17,'white'))
+ }
+ let r=Array.from({length:50},(_,j)=>j+1).filter(j=>!used.has('rail'+j)&&(i<4?j<=25:j>25)).sort((a,b)=>Math.abs(rail(a)-v)-Math.abs(rail(b)-v))[0]
+ claim('rail'+r);claim('a'+k);claim('c'+k);claim('c'+a);claim('e'+a)
+ let mid=(v+rail(r))/2
+ add('Light '+num+' • 2 kΩ resistor','One end at a'+k+', the other in the nearest free lower blue (−) socket on the same half. Either direction works. The red stripe stays empty.',u,line(v,342,rail(r),477,'#516779',4)+rect(mid-10,383,20,53,'#b17b3d')+rect(mid-7,386,14,47,'#f9d596')+txt(mid+31,408,'2k',14)+dot(v,342,7,'#6d4920')+dot(rail(r),477,7,'#6d4920'))
+ add('Light '+num+' • LED','Long leg (anode) at c'+a+'. Short leg (flat side, cathode) at c'+k+', in the resistor column. Use an untrimmed LED if unsure.',u,line(u,278,v,278,'#374c59')+dot((u+v)/2,278,23,'#901c35')+dot((u+v)/2,278,19,'#e44752')+txt((u+v)/2,284,num,16,'white')+txt(u-19,283,'+',19)+txt(v+19,283,'−',19))
+ add('Light '+num+' • '+pin,'One jumper from R3 '+pin+' to e'+a+'. This shares a column with the long LED leg. '+(i===0?'Stop here with USB unplugged. Check only this light first.':'Keep the R3 unplugged.'),u,line(u,109,u,214,'#087e74',6)+dot(u,214,8,'#00675c')+rect(u-35,69,70,40,'#03645a')+txt(u,96,pin,19,'white')+txt(u+25,199,'e'+a,14))
+}
+steps.push(['Stop for a check','Leave USB unplugged. Check each path from the R3 pin to the long leg, through the LED, then through its own 2 kΩ resistor to blue. No wires or leads should touch across adjacent columns.'])
+let n=0,overview=false
+try{n=Math.min(steps.length-1,Math.max(0,+localStorage.easyEight||0))}catch{}
+steps.forEach((t,i)=>$('pick').add(new Option((i+1)+' · '+t[0],i)))
+function show(){
+ const [title,desc,u]=steps[n],wide=overview||u===undefined
+ $('board').setAttribute('viewBox',wide?'0 0 1500 570':Math.min(840,Math.max(0,u-330))+' 38 660 532')
+ $('board').innerHTML=base+shapes.map(([i,a])=>'<g opacity="'+(wide?1:i===n?1:i<n?.48:0)+'">'+a+'</g>').join('')
+ $('title').textContent=title;$('desc').textContent=desc;$('count').textContent=(n+1)+' / '+steps.length
+ $('prev').disabled=!n;$('next').disabled=n===steps.length-1;$('pick').value=n;$('full').textContent=overview?'Focus step':'Overview'
+ try{localStorage.easyEight=n}catch{}
+}
+function go(i){n=i;overview=false;show()}
+$('prev').onclick=()=>go(n-1);$('next').onclick=()=>go(n+1);$('pick').onchange=e=>go(+e.target.value);$('full').onclick=()=>{overview=!overview;show()};show()
+</script></html>

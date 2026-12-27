@@ -1,0 +1,77 @@
+Step,Group,Item,Endpoints
+1,A · Display / Upper lights,LED 1,Display A h5 / Display A h6
+2,A · Display / Upper lights,LED 2,Display A h13 / Display A h14
+3,A · Display / Upper lights,LED 3,Display A h21 / Display A h22
+4,A · Display / Upper lights,LED 4,Display A h29 / Display A h30
+5,A · Display / Upper lights,LED 5,Display A h37 / Display A h38
+6,A · Display / Upper lights,LED 6,Display A h45 / Display A h46
+7,A · Display / Upper lights,LED 7,Display A h53 / Display A h54
+8,A · Display / Upper lights,LED 8,Display A h61 / Display A h62
+9,A · Display / Lower lights,LED 9,Display A c5 / Display A c6
+10,A · Display / Lower lights,LED 10,Display A c13 / Display A c14
+11,A · Display / Lower lights,LED 11,Display A c21 / Display A c22
+12,A · Display / Lower lights,LED 12,Display A c29 / Display A c30
+13,A · Display / Lower lights,LED 13,Display A c37 / Display A c38
+14,A · Display / Lower lights,LED 14,Display A c45 / Display A c46
+15,A · Display / Lower lights,LED 15,Display A c53 / Display A c54
+16,A · Display / Lower lights,LED 16,Display A c61 / Display A c62
+17,A · Display / Center links,Pair 1,Display A f5 / Display A e5
+18,A · Display / Center links,Pair 2,Display A f13 / Display A e13
+19,A · Display / Center links,Pair 3,Display A f21 / Display A e21
+20,A · Display / Center links,Pair 4,Display A f29 / Display A e29
+21,A · Display / Center links,Pair 5,Display A f37 / Display A e37
+22,A · Display / Center links,Pair 6,Display A f45 / Display A e45
+23,A · Display / Center links,Pair 7,Display A f53 / Display A e53
+24,A · Display / Center links,Pair 8,Display A f61 / Display A e61
+25,A · Display / Four-light groups,D10 group · link 1,Display A i6 / Display A i14
+26,A · Display / Four-light groups,D10 group · link 2,Display A j14 / Display A j22
+27,A · Display / Four-light groups,D10 group · link 3,Display A i22 / Display A i30
+28,A · Display / Four-light groups,D11 group · link 1,Display A i38 / Display A i46
+29,A · Display / Four-light groups,D11 group · link 2,Display A j46 / Display A j54
+30,A · Display / Four-light groups,D11 group · link 3,Display A i54 / Display A i62
+31,A · Display / Four-light groups,D12 group · link 1,Display A b6 / Display A b14
+32,A · Display / Four-light groups,D12 group · link 2,Display A a14 / Display A a22
+33,A · Display / Four-light groups,D12 group · link 3,Display A b22 / Display A b30
+34,A · Display / Four-light groups,A0 group · link 1,Display A b38 / Display A b46
+35,A · Display / Four-light groups,A0 group · link 2,Display A a46 / Display A a54
+36,A · Display / Four-light groups,A0 group · link 3,Display A b54 / Display A b62
+37,B · Controls / Resistors,R1 · 2 kΩ,Controls B e5 / Controls B f5
+38,B · Controls / Resistors,R2 · 2 kΩ,Controls B e13 / Controls B f13
+39,B · Controls / Resistors,R3 · 2 kΩ,Controls B e21 / Controls B f21
+40,B · Controls / Resistors,R4 · 2 kΩ,Controls B e29 / Controls B f29
+41,B · Controls / Resistors,R5 · 2 kΩ,Controls B e37 / Controls B f37
+42,B · Controls / Resistors,R6 · 2 kΩ,Controls B e45 / Controls B f45
+43,B · Controls / Resistors,R7 · 2 kΩ,Controls B e53 / Controls B f53
+44,B · Controls / Resistors,R8 · 2 kΩ,Controls B e61 / Controls B f61
+45,B · Controls / Buttons,Mode,Controls B f9 / Controls B e9 / Controls B f11 / Controls B e11
+46,B · Controls / Buttons,Mute,Controls B f25 / Controls B e25 / Controls B f27 / Controls B e27
+47,B · Controls / Buttons,Play / pause,Controls B f41 / Controls B e41 / Controls B f43 / Controls B e43
+48,B · Controls / Buttons,Next track,Controls B f57 / Controls B e57 / Controls B f59 / Controls B e59
+49,B · Controls / Button ground,Button link 1,Controls B g11 / Controls B g27
+50,B · Controls / Button ground,Button link 2,Controls B i27 / Controls B i43
+51,B · Controls / Button ground,Button link 3,Controls B g43 / Controls B g59
+52,A ↔ B · Interboard links,Link 1,Display A a5 / Controls B j5
+53,A ↔ B · Interboard links,Link 2,Display A a13 / Controls B j13
+54,A ↔ B · Interboard links,Link 3,Display A a21 / Controls B j21
+55,A ↔ B · Interboard links,Link 4,Display A a29 / Controls B j29
+56,A ↔ B · Interboard links,Link 5,Display A a37 / Controls B j37
+57,A ↔ B · Interboard links,Link 6,Display A a45 / Controls B j45
+58,A ↔ B · Interboard links,Link 7,Display A a53 / Controls B j53
+59,A ↔ B · Interboard links,Link 8,Display A a61 / Controls B j61
+60,Controls B / R3 leads,D2 → a5,Controls B a5 / D2
+61,Controls B / R3 leads,D3 → a13,Controls B a13 / D3
+62,Controls B / R3 leads,D4 → a21,Controls B a21 / D4
+63,Controls B / R3 leads,D5 → a29,Controls B a29 / D5
+64,Controls B / R3 leads,D6 → a37,Controls B a37 / D6
+65,Controls B / R3 leads,D7 → a45,Controls B a45 / D7
+66,Controls B / R3 leads,D8 → a53,Controls B a53 / D8
+67,Controls B / R3 leads,D9 → a61,Controls B a61 / D9
+68,Controls B / R3 leads,A1 → d9,Controls B d9 / A1
+69,Controls B / R3 leads,A2 → d25,Controls B d25 / A2
+70,Controls B / R3 leads,A3 → d41,Controls B d41 / A3
+71,Controls B / R3 leads,A4 → d57,Controls B d57 / A4
+72,Display A / R3 leads,D10 → j6,Display A j6 / D10
+73,Display A / R3 leads,D11 → j38,Display A j38 / D11
+74,Display A / R3 leads,D12 → a6,Display A a6 / D12
+75,Display A / R3 leads,A0 → a38,Display A a38 / A0
+76,Controls B / R3 leads,GND → a11,Controls B a11 / GND

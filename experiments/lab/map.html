@@ -1,0 +1,54 @@
+<!doctype html><html lang=en><meta charset=utf-8><title>VinylAudio • Circuit explorer</title>
+<style>*{box-sizing:border-box}body{background:#eff4f3;color:#142b35;margin:0;font:16px 'Segoe UI',sans-serif}header{background:#12272f;color:white;padding:20px 4%;display:flex;align-items:center;justify-content:space-between}b{color:#73ebc1}main{max-width:1500px;padding:18px 4%;margin:auto}h2{margin:0}small{letter-spacing:1px;font:bold 13px Consolas}nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}button,select{font:600 15px 'Segoe UI';padding:10px;border:1px solid #b1c7c8;background:white;border-radius:8px;cursor:pointer;color:#143341}button:hover{background:#cefae9}#route{font: bold 20px Consolas;margin:14px 0}svg{display:block;width:100%;background:white;border-radius:14px}p{line-height:1.5;margin:10px 0}a{color:#086554}#pin{font:16px Consolas;line-height:1.6}article{padding:12px 18px;background:white;border-radius:12px;margin-top:12px}#part{margin-right:12px}summary{cursor:pointer}</style>
+<header><h2>VinylAudio <b>V5</b> &nbsp; / &nbsp; Circuit explorer</h2><small>DESIGN REVIEW ONLY &nbsp; • &nbsp; ASSEMBLY ON HOLD</small></header>
+<main><nav><select id=group></select><button id=back>← Previous</button><select id=jump></select><button id=forward>Next →</button><a href="Guide.pdf">Read the guide</a></nav>
+<div id=route></div><svg id=map viewBox="0 0 1500 540"></svg>
+<article><select id=part></select><button id=locate>Show terminals</button> <span id=pin></span></article>
+<p>Each dot marks a socket. The colored line shows one electrical connection. The numbered circles mark its endpoints. Dashed boxes are the two halves of the terminal field.</p>
+<details open><summary>How to read a coordinate</summary><p><strong>Ag3</strong> means board A, lower-case row g, column 3. <strong>BP25</strong> means board B, upper positive rail, socket 25. Upper rails use P and G. Lower rails use + and −. Rail numbers count sockets, skipping gaps. UNO labels are header pins.</p></details></main>
+<script>
+const [w,parts]=DATA,$=id=>document.getElementById(id),j=$('jump'),g=$('group'),p=$('part'),rows='PGjihgfedcba+-'
+const groups=['All connections','Power & ground','Shift registers','Display LEDs','Button matrix','Knobs & status','Alarm driver']
+function category(i){return i<=16||i>=56&&i<=62||i>=64&&i<=71?1:i<=21||i==63?2:i>=81||i==42?6:i<=41?4:i<=48?5:3}
+groups.forEach((s,i)=>g.add(new Option(s,i)))
+const refs=[...new Set(parts.map(x=>x[0]))];refs.forEach(r=>p.add(new Option(({P1:'P1 • B5K volume',P2:'P2 • B5K timer'})[r]||r,r)))
+function fill(){j.innerHTML='';w.forEach(([i,a,b,n])=>{if(!+g.value||category(+i)==g.value)j.add(new Option('J'+i.padStart(2,'0')+'   •   '+n,i))});draw()}
+function xy(h){if(h.startsWith('UNO'))return [80,260]
+const r=h[1],n=+h.slice(2),k=rows.indexOf(r)
+return [160+20*(k<2||k>11?n+1+Math.floor((n-1)/5):n),65+29*k+(k>=2?17:0)+(k>=7?26:0)+(k>=12?17:0)]}
+function draw(component=false){
+let [i,a,b,n,c]=w[j.value-1],pts=component?parts.filter(x=>x[0]===p.value).map(x=>x[2]):[a,b]
+const boards=[...new Set(pts.filter(x=>!x.startsWith('UNO')).map(h=>h[0]))].sort()
+$('route').textContent=component?p.value+'   /   Terminal locations':'J'+i.padStart(2,'0')+'    '+a+'   →   '+b+'     /     '+n
+let svg='',text=(x,y,t,size=15,color='#44616d')=>svg+='<text x="'+x+'" y="'+y+'" font-size="'+size+'" font-family="Consolas" fill="'+color+'" text-anchor="middle">'+t+'</text>'
+for(const [z,board] of boards.entries()){
+svg+='<g transform="translate(0 '+z*540+')">'
+text(73,55,'BOARD '+board,22,'#086554')
+for(let y of [125,296])svg+='<rect x="167" y="'+y+'" width="1266" height="147" rx="8" fill="#f4f8fa" stroke="#ccd8dc" stroke-dasharray="5 4"/>'
+for(let r of rows){
+ let rail='PG+-'.includes(r),col='P+'.includes(r)?'#ca3447':'G-'.includes(r)?'#273a46':'#98aab2'
+ for(let k=1;k<=(rail?50:63);k++){
+ let [x,y]=xy(board+r+k)
+ if(k==1){text(139,y+6,r,19,'#142c33');text(1460,y+6,r,19,'#142c33')}
+ if(r=='P'||r=='j'||r=='a'||r=='-')text(x,y+('Pj'.includes(r)?-16:23),k,13)
+ svg+='<circle cx="'+x+'" cy="'+y+'" r="4.6" fill="'+col+'"/>'
+ }}
+svg+='</g>'}
+const coords=pts.map(h=>{let [x,y]=xy(h);return [x,y+Math.max(0,boards.indexOf(h[0]))*540]})
+if(!component){
+const [[x,y],[u,v]]=coords
+let path='M'+x+' '+y+' L'+u+' '+v
+svg+='<path d="'+path+'" stroke="white" stroke-width="11"/><path d="'+path+'" stroke="'+c+'" stroke-width="6"/>'
+if(a.startsWith('UNO'))text(76,228,a,19)
+}
+coords.forEach(([x,y],k)=>{svg+='<circle cx="'+x+'" cy="'+y+'" r="12" fill="'+(component?'#087261':c)+'" stroke="white" stroke-width="2"/>';text(x,y+5,k+1,14,'white')})
+$('map').setAttribute('viewBox','0 0 1500 '+540*boards.length);$('map').innerHTML=svg
+if(!component){let near=parts.find(x=>[a,b].some(h=>!h.startsWith('UNO')&&h[0]===x[2][0]&&h.slice(2)===x[2].slice(2)&&'abcde'.includes(h[1])==='abcde'.includes(x[2][1])&&'abcdefghij'.includes(h[1])&&'abcdefghij'.includes(x[2][1])));if(near)p.value=near[0]}
+$('pin').textContent=parts.filter(x=>x[0]===p.value).map((x,i)=>(component?i+1+' · ':'')+x[1]+' = '+x[2]+' ('+x[3]+')').join('   |   ')
+}
+document.getElementById('locate').onclick=()=>draw(true);g.onchange=fill;j.onchange=()=>draw();p.onchange=()=>draw(true)
+for(let [id,d] of [['back',-1],['forward',1]])$(id).onclick=()=>{j.selectedIndex=(j.selectedIndex+d+j.length)%j.length;draw()}
+fill();j.value=17;draw()
+</script></html>
+
+

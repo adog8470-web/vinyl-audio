@@ -1,0 +1,69 @@
+﻿Board,Part,Type,Proposed terminals / nets
+A,L1,led,i4 = D2 | i6 = LED1K
+A,R1 · 2 kΩ,res,f6 = LED1K | lower blue − near 5.5 = GND
+A,L1 signal,lead,j4 = D2
+A,L2,led,i9 = D3 | i11 = LED2K
+A,R2 · 2 kΩ,res,f11 = LED2K | lower blue − near 10.5 = GND
+A,L2 signal,lead,j9 = D3
+A,L3,led,h14 = D4 | h16 = LED3K
+A,R3 · 2 kΩ,res,f16 = LED3K | lower blue − near 15.5 = GND
+A,L3 signal,lead,j14 = D4
+A,L4,led,h19 = D5 | h21 = LED4K
+A,R4 · 2 kΩ,res,f21 = LED4K | lower blue − near 20.5 = GND
+A,L4 signal,lead,j19 = D5
+A,L5,led,g24 = D6 | g26 = LED5K
+A,R5 · 2 kΩ,res,f26 = LED5K | lower blue − near 26.5 = GND
+A,L5 signal,lead,j24 = D6
+A,L6,led,g28 = D7 | g30 = LED6K
+A,R6 · 2 kΩ,res,f30 = LED6K | lower blue − near 29.5 = GND
+A,L6 signal,lead,j28 = D7
+A,L7,led,g34 = D8 | g36 = LED7K
+A,R7 · 2 kΩ,res,f36 = LED7K | lower blue − near 35.5 = GND
+A,L7 signal,lead,j34 = D8
+A,L8,led,g38 = D9 | g40 = LED8K
+A,R8 · 2 kΩ,res,f40 = LED8K | lower blue − near 39.5 = GND
+A,L8 signal,lead,j38 = D9
+A,L9,led,h43 = D10 | h45 = LED9K
+A,R9 · 2 kΩ,res,f45 = LED9K | lower blue − near 44.5 = GND
+A,L9 signal,lead,j43 = D10
+A,L10,led,h48 = D11 | h50 = LED10K
+A,R10 · 2 kΩ,res,f50 = LED10K | lower blue − near 50.5 = GND
+A,L10 signal,lead,j48 = D11
+A,L11,led,i53 = D12 | i55 = LED11K
+A,R11 · 2 kΩ,res,f55 = LED11K | lower blue − near 54.5 = GND
+A,L11 signal,lead,j53 = D12
+A,L12,led,i58 = A0 | i60 = LED12K
+A,R12 · 2 kΩ,res,f60 = LED12K | lower blue − near 59.5 = GND
+A,L12 signal,lead,j58 = A0
+B,Link,led,h12 = D6 | h14 = LED1K
+B,R1 · 2 kΩ,res,f14 = LED1K | lower blue − near 14.5 = GND
+B,Link signal,lead,j12 = D6
+B,Timer,led,h24 = D7 | h26 = LED2K
+B,R2 · 2 kΩ,res,f26 = LED2K | lower blue − near 26.5 = GND
+B,Timer signal,lead,j24 = D7
+B,Alarm,led,h38 = D8 | h40 = LED3K
+B,R3 · 2 kΩ,res,f40 = LED3K | lower blue − near 39.5 = GND
+B,Alarm signal,lead,j38 = D8
+B,Mute,led,h50 = D9 | h52 = LED4K
+B,R4 · 2 kΩ,res,f52 = LED4K | lower blue − near 51.5 = GND
+B,Mute signal,lead,j50 = D9
+B,Media,switch,f6 = D2 | e6 = D2 | f8 = GND | e8 = GND
+B,Media signal,lead,j6 = D2
+B,Media return,short,b8 = GND | lower blue − near 8.5 = GND
+B,Timer key,switch,f18 = D3 | e18 = D3 | f20 = GND | e20 = GND
+B,Timer key signal,lead,j18 = D3
+B,Timer key return,short,b20 = GND | lower blue − near 20.5 = GND
+B,Mode,switch,f44 = D4 | e44 = D4 | f46 = GND | e46 = GND
+B,Mode signal,lead,j44 = D4
+B,Mode return,short,b46 = GND | lower blue − near 45.5 = GND
+B,Mute key,switch,f56 = D5 | e56 = D5 | f58 = GND | e58 = GND
+B,Mute key signal,lead,j56 = D5
+B,Mute key return,short,b58 = GND | lower blue − near 57.5 = GND
+B,B5K timer,dial,j30 = 5V | j32 = A0 | j34 = GND
+B,Dial 5V,lead,f30 = 5V
+B,Dial A0,lead,f32 = A0
+B,Dial GND,lead,f34 = GND
+A,left ground,lead,lower blue − near 2.5 = GND
+A,right ground,lead,lower blue − near 60.5 = GND
+B,left ground,lead,lower blue − near 2.5 = GND
+B,right ground,lead,lower blue − near 60.5 = GND

@@ -1,0 +1,31 @@
+<style>
+body.guiding nav{display:none}body:not(.guiding) #guide{display:none}
+body.guiding>svg{max-height:66vh;pointer-events:none;display:block;margin:auto}
+#guide{background:white;color:#183549;box-shadow:0 2px 10px #142f4015;position:sticky;top:0;z-index:3}
+#guide header,#guide section,#guide footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 2.5%}
+#guide header{background:#112f40;color:white;font-size:15px}
+#guide header span{color:#ffda9c;font-size:13px}
+#guide section{padding-bottom:4px}
+#guide button,#begin{border:1px solid #a4b8bc;cursor:pointer;border-radius:8px;padding:9px 15px;font-weight:600}
+#guide button:disabled{opacity:.45;cursor:default}
+#guide #forward,#begin{background:#00695e;color:white;border-color:#00695e}
+#guide #forward{min-width:115px}
+#guide #leave{margin-left:auto;background:#244859;color:white;padding:6px 14px}
+#guide select{max-width:44vw;font-size:14px}
+#counter{font-weight:700;color:#046a61}
+#guide h2{font-size:21px;margin:0}
+#guide #detail{padding:5px 2.5%;display:flex;flex-wrap:wrap;gap:5px}
+#detail span{padding:4px 9px;background:#edf4f5;border-radius:6px;font:15px Consolas,monospace}
+#detail b{color:#006458}
+#guide #hint{font-size:14px;padding:0 2.5%;color:#425c68}
+#guide footer{font-size:14px}#guide #saved{color:#526876;margin-left:auto}
+#guide #bar{height:5px;background:#dce7e6}#bar div{height:100%;background:#12aa92}
+@media(max-width:720px){#guide header span{order:3}#guide #saved{display:none}#guide select{max-width:100%}#guide h2{font-size:17px}#guide footer{gap:5px}#guide button{padding:8px}#guide #forward{min-width:85px}body.guiding>svg{max-height:48vh}}
+</style>
+<div id="guide">
+<header><strong>VINYLAUDIO &nbsp; / &nbsp; R3 &nbsp; • &nbsp; Guided assembly</strong><span>Digital rehearsal only · Physical fit, buzzer rating and transistor lead order pending</span><button id="leave">Full map</button></header>
+<div id="bar"><div id="fill"></div></div>
+<section><span id="counter"></span><select id="phase" aria-label="Choose stage"></select><h2 id="headline"></h2></section>
+<div id="detail"></div><div id="hint"></div>
+<footer><button id="back">← Back</button><button id="forward">Next →</button><button id="focus">Whole board</button><button id="startover">Start over</button><span id="saved"></span></footer>
+</div>

@@ -1,0 +1,40 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.key
+auth.json
+credentials.json
+secrets.json
+settings.json
+*.log
+
+# Runtime state and dependencies
+software/hyper-x/data/
+node_modules/
+dist/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.godot/
+**/build/
+*.gcode
+*.gcode.3mf
+*.blend[0-9]
+*.tmp
+*.bak
+*.exe
+*.bin
+*.dll
+*.hex
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

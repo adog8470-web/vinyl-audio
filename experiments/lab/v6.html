@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VinylAudio V6 • Center Beat</title>
+<style>
+*{box-sizing:border-box}body{background:#0b1824;color:#ebf7fa;font:16px 'Segoe UI',sans-serif;margin:0 auto;max-width:1600px}main{padding:1.8% 3%}header,nav,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}h1{font-size:30px;letter-spacing:-1px;margin:0}b{color:#77e6c3}small{letter-spacing:1.7px;font-weight:700;color:#98bbce}.pill{background:#193244;color:#abe9e0;border-radius:8px;padding:8px 14px}svg{display:block;width:100%}button,select,input{font:inherit;cursor:pointer;accent-color:#70dfbf}button,select{border:1px solid #547281;background:#203849;color:white;border-radius:8px;padding:9px 15px}button:hover,button:focus-visible{background:#326070}nav,article{background:#142b3a;border-radius:12px;padding:15px;margin:12px 0}p{margin:6px 0;line-height:1.48}#note{color:#ffcb86}g[data-k],g[data-a]{cursor:pointer}g[data-k]:hover,g[data-a]:hover{filter:brightness(1.18)}#progress{font-family:Consolas,monospace}a{color:#8fecd3}#detail{min-height:40px}fieldset{border:0;padding:0;margin:0;display:flex;align-items:center;gap:9px;flex-wrap:wrap}#visual{background:#0b1824}#visual header{padding:17px 2%}#visual footer{padding:14px 2%;color:#e1c497}.keybox{flex-wrap:wrap;display:flex;gap:10px}#detail{color:#b8e7f2} @media(max-width:700px){#visual{overflow:auto}svg{min-width:880px}select{max-width:94vw}}
+</style><main>
+<section id="visual"><header><h1>VinylAudio <b>V6</b> &nbsp; / &nbsp; Center Beat</h1><small>TWO USB CONNECTIONS &nbsp; • &nbsp; NO WIRES BETWEEN BOARDS</small></header>
+<svg viewBox="0 0 1560 1110" id="drawing" xmlns="http://www.w3.org/2000/svg"></svg>
+<footer>Layout review only &nbsp; • &nbsp; Pin tags show destinations on each Uno. Off-board cable paths and physical fit are unverified.</footer></section>
+<nav><fieldset><button id="media">Media</button><button id="timer">Timer</button><label>Dial <input id="dial" type="range" min="5" max="60" step="5" value="25"></label><output id="mins">25 min</output><button id="mode">Mode</button><button id="mute">Mute</button></fieldset><button id="reset">Reset preview</button></nav>
+<article><div class="row"><b id="state">Adaptive bass</b><span id="progress"></span></div><p id="note">Silent preview • no PC or Arduino connection</p>
+<p>Click the switches on the drawing or use the buttons above. Media counts taps within 350 ms of each other. Timer enters setup, then starts. Press again to cancel or dismiss. The dial only changes a setting during setup. Mode alternates bass and frequency. Mute toggles the display and the blue indicator.</p>
+<p>The timer runs in real time. <button id="near">Preview last 3 seconds</button></p></article>
+<article><div class="row"><b>Inspect the layout</b><select id="pick"><option value="">Show every part</option></select><a href="Map.csv">Terminal list</a></div><p id="detail">Select an item to isolate its planned sockets. Both grids start at 1 on the left, with j at the top. The red rails are unused.</p></article>
+</main><script>
+const parts=PARTS_HERE,$=id=>document.getElementById(id),rows='jihgfedcba',X=i=>76+22*i,ink='#173447',white='#fff',mint='#79e7c4',rail=n=>n+1.5+Math.floor((n-1)/5)
+function xy(h){return h[0]==='-'?[X(rail(+h.slice(1))),403]:[X(+h.slice(1)),156+19*rows.indexOf(h[0])+(rows.indexOf(h[0])>4?38:0)]}
+function box(x,y,w,h,c,r=7){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>'}
+function dot(x,y,r,c){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'}
+function line(x,y,u,v,c,w=4){return '<path d="M'+x+' '+y+' L'+u+' '+v+'" fill="none" stroke="'+c+'" stroke-linecap="round"/>'}
+function tx(x,y,t,z=16,c=ink,anchor='middle'){return '<text x="'+x+'" y="'+y+'" font-size="'+z+'" font-weight="650" font-family="Segoe UI,Arial" text-anchor="'+anchor+'" fill="'+c+'">'+t+'</text>'}
+function wrap(content,attr){return '<g '+attr+'>'+content+'</g>'}
+function board(b){
+let a=b==='A',s=box(12,4,1536,534,'#102535',20)
+s+=tx(40,43,a?'A   /   BASS DISPLAY':'B   /   CONTROL PANEL',25,mint,'start')+tx(442,41,a?'UNO R4 MINIMA':'ELEGOO UNO R3',18,white,'start')
+s+=tx(1514,42,a?'Build  2/5      •      Wire crowding  2/5':'Build  3/5      •      Wire crowding  2/5',19,'#c1dae7','end')
+s+=box(43,105,1474,328,'#f5f8f7',14)+box(83,246,1396,29,'#dae3e5',4)
+for(let i=0;i<10;i++){
+ let y=xy(rows[i]+'1')[1]
+ for(let k=1;k<=63;k++){
+ s+=box(X(k)-4,y-4,8,8,'#9baeb5',2)
+ if((k===1||k%5===0)&&(i===0||i===9))s+=tx(X(k),i===0?147:348,k,12,'#486677')
+ }
+ for(let x of [65,1494])s+=tx(x,y+4,rows[i],14)
+}
+for(let y of [115,130,381,403]){
+ let plus=y===115||y===381,color=plus?'#da6670':'#407ebf'
+ s+=line(85,y+(plus?-6:7),1478,y+(plus?-6:7),color,2)+tx(66,y+5,plus?'+':'−',15,color)
+ for(let i=1;i<=50;i++)s+=dot(X(rail(i)),y,3.6,'#8a9aa3')
+}
+for(let [i,p] of parts.entries()){
+ if(p.b!==b)continue
+ const pts=p.labels.map(t=>xy(t[0])),[x,y]=pts[0],[u,v]=pts[1]||pts[0],cx=(x+u)/2,cy=(y+v)/2
+ let g='',action=''
+ if(p.kind==='led'){
+ const id=b+p.tag
+ g=line(x,y,u,v,'#708695')+dot(cx,y,20,'#304454')+'<circle id="'+id+'" cx="'+cx+'" cy="'+y+'" r="17" fill="'+p.wire+'"/>'+dot(cx-5,y-6,4,'#ffffffa0')
+ if(!a)g+=box(cx-35,206,70,21,'#f5f8f7')+tx(cx,222,p.name,16)
+ }else if(p.kind==='lead'){
+ let top=p.tag==='top',h=top?81:459
+ g=line(x,y,x,h,p.wire,5)+dot(x,y,5,p.wire)+box(x-20,h-14,40,28,p.wire)+tx(x,h+5,p.labels[0][1],14,white)
+ }else if(p.kind==='res'){
+ g=line(x,y,u,v,'#647583')+box(cx-11,cy-25,22,50,'#d9aa70')+tx(cx,cy+5,'2k',15)
+ }else if(p.kind==='short')g=line(x,y,u,v,ink)+dot(x,y,5,ink)+dot(u,v,5,ink)
+ else if(p.kind==='switch'){
+ const z=x+22,title=['MEDIA','TIMER','MODE','MUTE'][p.tag];action='data-k="'+title.toLowerCase()+'"'
+ g=box(z-34,226,68,69,'#344551')+box(z-30,230,60,61,'#bfc8ce')+dot(z,259,23,'#11222b')+dot(z-1,257,18,'#263f50')+box(z-40,298,80,22,white)+tx(z,315,title,16)
+ }else{
+ for(let [j,[a1,b1]] of pts.entries())g+=line(a1,b1,a1,109,'#8d9da5',7)
+ g+=dot(u,124,66,'#ad8741')+dot(u,124,62,'#d6e2e5')+dot(u,124,56,'#10222b')+dot(u,124,46,'#233c4a')+line(u,73,u,87,white,5)+tx(u,130,'B5K',17,white)+box(u-56,188,112,23,'#eff4f4')+tx(u,205,'MINUTES',15)
+ }
+ s+=wrap(g,'data-a="'+i+'" '+action+' data-b="'+b+'"')
+}
+s+=tx(780,510,a?'BASS    /    Green center → yellow → red ends                 FREQUENCY    /    Low → high, left to right':'MEDIA    /    1 Play or pause   ·   2 Next   ·   3 Previous          TIMER    /    Press → dial → press          MODE    /    Bass or frequency          MUTE    /    Toggle',a?19:17,white)
+return wrap(s,'transform="translate(0 '+(a?0:553)+')"')
+}
+$('drawing').innerHTML=board('A')+board('B')
+const colors={green:['#0e7044','#42fa92'],yellow:['#a97806','#ffe25d'],red:['#902839','#ff4957'],blue:['#144386','#4cafff']}
+let muted=false,playing=true,mode=0,setup=false,end=0,alarm=false,count=0,pending=0,track=1
+function note(t){$('note').textContent=t}
+function media(){clearTimeout(pending);count++;note('Media taps: '+count);pending=setTimeout(()=>{if(count===1)playing=!playing;else if(count===2)track++;else if(count===3)track=Math.max(1,track-1);note(['','Play / pause','Next track','Previous track'][count]||'Extra taps ignored');count=0},350)}
+$('media').onclick=media
+$('mode').onclick=()=>{mode^=1;note(mode?'12 frequency bands':'Center-out bass')}
+$('mute').onclick=()=>{muted=!muted;note(muted?'Mute on':'Mute off')}
+$('timer').onclick=()=>{if(end||alarm){alarm=false;end=0;note('Cleared')}else if(!setup){setup=true;note('Adjust the minutes, then press Timer again.')}else{end=Date.now()+60000*+$('dial').value;setup=false;note('Countdown started')}}
+$('dial').disabled=true
+$('dial').oninput=()=>$('mins').textContent=$('dial').value+' min'
+$('near').onclick=()=>{setup=alarm=false;end=Date.now()+3000;note('Alarm preview')}
+$('reset').onclick=()=>location.reload()
+for(let el of document.querySelectorAll('[data-k]'))el.onclick=()=>$(el.dataset.k).click()
+const leds=parts.filter(p=>p.kind==='led')
+function update(){
+ let t=Date.now()/1000
+ if(end&&Date.now()>=end){end=0;alarm=true;note('Time is up • press Timer to clear')}
+ $('dial').disabled=!setup
+ let level=Math.ceil(6*Math.exp(-2.3*((t*(1.6+track*.15))%1)))
+ for(let p of leds){
+ let n=+p.tag,bar=Math.min(n,13-n)
+ let on=p.b==='B'?[true,setup||!!end,alarm,muted][n-1]:alarm?Math.floor(t*3)%2===0:setup?n<=$('dial').value/5:playing&&!muted&&(mode?Math.sin(t*4+n*.84)+Math.sin(n+t*2)>0:bar>6-level)
+ let el=$(p.b+p.tag),c=colors[p.wire][+on];el.setAttribute('fill',c);el.style.filter=on?'drop-shadow(0 0 7px '+c+')':'none'
+ }
+ $('state').textContent=(mode?'Frequency':'Bass')+' • Track '+track+' • '+(muted?'Muted':playing?'Playing':'Paused')
+ let rem=Math.ceil((end-Date.now())/1000)
+ $('progress').textContent=setup?'Setting '+$('mins').textContent:end?Math.floor(rem/60)+':'+String(rem%60).padStart(2,'0'):alarm?'ALARM':'Timer idle'
+}
+setInterval(update,80);update()
+const coord=h=>h[0]==='-'?'lower blue rail near '+rail(+h.slice(1)):h
+parts.forEach((p,i)=>$('pick').add(new Option(p.b+' • '+p.name,i)))
+$('pick').onchange=()=>{
+ let v=$('pick').value,p=parts[v];for(let g of document.querySelectorAll('[data-a]'))g.style.opacity=!p||g.dataset.a===v?'1':'.13'
+ $('detail').textContent=p?'Board '+p.b+'   /   '+p.name+'   /   '+p.labels.map(([h,n])=>coord(h)+' ('+n+')').join('    •    '):'Full layout'
+}
+for(let el of document.querySelectorAll('[data-a]:not([data-k])'))el.onclick=()=>{$('pick').value=el.dataset.a;$('pick').onchange()}
+</script></html>

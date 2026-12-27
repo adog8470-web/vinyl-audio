@@ -1,0 +1,69 @@
+Step,Group,Item,Endpoints
+1,Upper lights,LED 1,h5 / h6
+2,Upper lights,LED 2,h13 / h14
+3,Upper lights,LED 3,h21 / h22
+4,Upper lights,LED 4,h29 / h30
+5,Upper lights,LED 5,h37 / h38
+6,Upper lights,LED 6,h45 / h46
+7,Upper lights,LED 7,h53 / h54
+8,Upper lights,LED 8,h61 / h62
+9,Lower lights,LED 9,c5 / c6
+10,Lower lights,LED 10,c13 / c14
+11,Lower lights,LED 11,c21 / c22
+12,Lower lights,LED 12,c29 / c30
+13,Lower lights,LED 13,c37 / c38
+14,Lower lights,LED 14,c45 / c46
+15,Lower lights,LED 15,c53 / c54
+16,Lower lights,LED 16,c61 / c62
+17,Resistors,R1 · 2 kΩ,j2 / j5
+18,Center links,Pair 1,f5 / e5
+19,Resistors,R2 · 2 kΩ,j10 / j13
+20,Center links,Pair 2,f13 / e13
+21,Resistors,R3 · 2 kΩ,j18 / j21
+22,Center links,Pair 3,f21 / e21
+23,Resistors,R4 · 2 kΩ,j26 / j29
+24,Center links,Pair 4,f29 / e29
+25,Resistors,R5 · 2 kΩ,j34 / j37
+26,Center links,Pair 5,f37 / e37
+27,Resistors,R6 · 2 kΩ,j42 / j45
+28,Center links,Pair 6,f45 / e45
+29,Resistors,R7 · 2 kΩ,j50 / j53
+30,Center links,Pair 7,f53 / e53
+31,Resistors,R8 · 2 kΩ,j58 / j61
+32,Center links,Pair 8,f61 / e61
+33,Four-light groups,D10 group · link 1,g6 / g14
+34,Four-light groups,D10 group · link 2,i14 / i22
+35,Four-light groups,D10 group · link 3,g22 / g30
+36,Four-light groups,D11 group · link 1,g38 / g46
+37,Four-light groups,D11 group · link 2,i46 / i54
+38,Four-light groups,D11 group · link 3,g54 / g62
+39,Four-light groups,D12 group · link 1,d6 / d14
+40,Four-light groups,D12 group · link 2,b14 / b22
+41,Four-light groups,D12 group · link 3,d22 / d30
+42,Four-light groups,A0 group · link 1,d38 / d46
+43,Four-light groups,A0 group · link 2,b46 / b54
+44,Four-light groups,A0 group · link 3,d54 / d62
+45,Buttons,Mode,f9 / e9 / f11 / e11
+46,Button ground,Button link 1,d11 / d27
+47,Buttons,Mute,f25 / e25 / f27 / e27
+48,Button ground,Button link 2,b27 / b43
+49,Buttons,Play / pause,f41 / e41 / f43 / e43
+50,Button ground,Button link 3,d43 / d59
+51,Buttons,Next track,f57 / e57 / f59 / e59
+52,Uno leads,D2 → i2,i2 / D2
+53,Uno leads,D3 → i10,i10 / D3
+54,Uno leads,D4 → i18,i18 / D4
+55,Uno leads,D5 → i26,i26 / D5
+56,Uno leads,D6 → i34,i34 / D6
+57,Uno leads,D7 → i42,i42 / D7
+58,Uno leads,D8 → i50,i50 / D8
+59,Uno leads,D9 → i58,i58 / D9
+60,Uno leads,A1 → h9,h9 / A1
+61,Uno leads,A2 → h25,h25 / A2
+62,Uno leads,A3 → h41,h41 / A3
+63,Uno leads,A4 → h57,h57 / A4
+64,Uno leads,D10 → i6,i6 / D10
+65,Uno leads,D11 → i38,i38 / D11
+66,Uno leads,D12 → b6,b6 / D12
+67,Uno leads,A0 → b38,b38 / A0
+68,Uno leads,GND → a11,a11 / GND
